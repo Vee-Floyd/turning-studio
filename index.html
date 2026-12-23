@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17110d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Turning">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Turning studio</title>
+<meta name="claude:search" content="A woodturning design studio for bowls and spindle work. Drag points to sketch a bowl, dish, plain round blank, scoop, tool handle, honey dipper, candlestick, lidded box or pen, with live dimensions and a PDF design sheet in inches, then see it in 3D in walnut, maple, cherry, ash, cocobolo, desert ironwood, zircote, bocote, acacia, aromatic cedar, mesquite, olive or lignum vitae with raw, oil, wax or lacquer finishes. Includes hollows, lid fits, pen bores, sizing cuts for calipers, lathe and chuck checks, speeds, saved designs and step-by-step turning walkthroughs on a spinning lathe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efe5d3,#17110d);--ink:light-dark(#1f150e,#f3e9da);--panel:light-dark(#fbf6ee,#221913);
+--line:light-dark(#d9c8ab,#3b2d22);--soft:light-dark(#6a5646,#b9a690);--acc:light-dark(#c24a06,#ff8a3d);--accbg:#e8590c;
+--warn:light-dark(#9a5b00,#f2b84b);--bad:light-dark(#b3261e,#ff7b70);--ok:light-dark(#2f6b2f,#8fd18a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}
+h2{font-size:22px;margin-bottom:10px}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:18px max(4vw,16px) 14px;max-width:1320px;margin:0 auto}
+.top p{color:var(--soft);flex-basis:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel)}
+.seg button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:transparent;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--accbg);color:#fff}
+.studio{display:grid;gap:18px;padding:0 max(4vw,16px) 24px;max-width:1320px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.studio{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.studio .stage{position:sticky;top:12px;height:min(78vh,700px)}}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#4a3426 0%,#211610 55%,#0f0a07 100%);height:min(46vh,420px);color:#f6ecdd}
+@media(max-width:899px){.stage{position:sticky;top:0;z-index:3;border-radius:0 0 16px 16px;margin:0 calc(-1*max(4vw,16px))}}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.tools{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.tools>*{pointer-events:auto}
+.pill{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(20,13,9,.62);color:#f6ecdd;font-weight:600;font-size:15px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pill[aria-pressed=true]{background:var(--accbg);border-color:var(--accbg);color:#fff}
+.cap{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(20,13,9,.72);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.cap .txt{flex:1;font-size:14px;line-height:1.4;max-height:5.8em;overflow:auto}
+.cap b{display:block;font-family:Outfit,Inter,sans-serif;font-size:17px;color:#ffb27a}
+.cap .nav{display:flex;gap:6px;flex:none}
+.cap .nav button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:20px}
+.nogl{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center}
+.panel{display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h3{font-size:17px;margin:14px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.head h2{margin:0}
+#prof{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.hint{font-size:13px;color:var(--soft)}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.6em;align-items:center;gap:10px;margin-top:6px}
+.sl label{font-size:15px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--accbg)}
+input[type=number],input[type=text],textarea{width:100%;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+textarea{padding:10px;min-height:120px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.fields label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.pick{align-items:center;margin-top:10px}
+.pname{font-weight:600;min-width:6.5em;text-align:center;font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.big div{font-size:13px;color:var(--soft)}
+.big strong{display:block;font-family:Outfit,Inter,sans-serif;font-size:clamp(24px,4vw,32px);color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:15px}
+.facts span{color:var(--soft)}
+.facts b{font-weight:600}
+.warns{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.warns li{padding:8px 10px 8px 12px;border-radius:10px;border-left:4px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent);font-size:15px}
+.warns li.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.warns li.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.warns li.info{border-color:var(--soft);background:color-mix(in srgb,var(--soft) 10%,transparent)}
+.sizes{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.sizes li{display:grid;grid-template-columns:6.2em minmax(0,1fr) 4.8em;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.sizes span{color:var(--soft)}
+.sizes i{display:block;height:12px;border-radius:6px;background:var(--accbg);opacity:.75}
+.sizes b{text-align:right}
+.sizes li.sharp i{opacity:1}
+.save{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.dlist{list-style:none;padding:0;margin:10px 0 6px;display:grid;gap:6px}
+.dlist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.dlist li>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filebtn{display:inline-flex;align-items:center;cursor:pointer}
+.dlist small{color:var(--soft);display:block;font-size:13px}
+.woodband{padding:22px max(4vw,16px) 36px;max-width:1320px;margin:0 auto;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.woodband{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.woods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.wood{display:grid;grid-template-rows:64px auto;border-radius:14px;border:2px solid var(--line);background:var(--panel);padding:0;overflow:hidden;text-align:left}
+.wood[aria-pressed=true]{border-color:var(--accbg);box-shadow:0 0 0 2px var(--accbg)}
+.wood i{display:block;height:64px}
+.wood span{padding:8px 10px;font-weight:600;line-height:1.25}
+.wood small{display:block;font-weight:500;color:var(--acc);font-size:13px}
+.tip h3{font-size:26px;margin-bottom:6px}
+.tip p+p{margin-top:8px}
+.tip .meta{color:var(--soft);font-size:15px}
+.sub{margin-top:14px}
+.sub h3{font-size:17px;margin-bottom:8px}
+.note{font-size:15px;color:var(--soft);margin-top:8px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>Turning studio</h1>
+<div class="seg" role="group" aria-label="What you're turning"><button id="mBowl" aria-pressed="true">Bowl</button><button id="mSp" aria-pressed="false">Spindle</button></div>
+<button class="chip" id="pdfBtn">Export PDF</button>
+<p id="lede">Drag the profile, pick a wood, spin it on the lathe.</p>
+<p id="pdfMsg" aria-live="polite" hidden></p>
+</header>
+
+<main class="studio">
+<section class="stage" id="stage" aria-label="3D preview. Drag to turn the piece, pinch or scroll to zoom.">
+<canvas id="gl"></canvas>
+<div class="nogl" id="nogl"><p>This browser couldn't start 3D, so the preview is off. The profile, numbers and tips still work.</p></div>
+<div class="tools">
+<button class="pill" id="lathe" aria-pressed="false">On the lathe</button>
+<button class="pill" id="walk">Step by step</button>
+<button class="pill" id="tenonBtn" aria-pressed="true">Tenon</button>
+<button class="pill" id="lidBtn" aria-pressed="false">Lift the lid</button>
+</div>
+<div class="cap" id="cap"><div class="txt" id="capTxt"></div><div class="nav" id="capNav" hidden><button id="prev" aria-label="Previous step">&#8249;</button><button id="next" aria-label="Next step">&#8250;</button><button id="done" aria-label="Back to design">&#215;</button></div></div>
+</section>
+
+<div class="panel">
+<section class="card">
+<div class="head"><h2>Profile</h2><div class="row"><button class="chip" id="undo">Undo</button></div></div>
+<div class="row" id="presets" style="margin-bottom:10px"></div>
+<svg id="prof" viewBox="0 0 10 10" role="img" aria-label="Cross-section of the piece. Drag the dots to reshape it."></svg>
+<p class="hint" id="profHint"></p>
+<div id="bowlCtl">
+<div class="sl"><label for="tRim">Wall at rim</label><input type="range" id="tRim" min="0.0625" max="1.25" step="0.03125"><output id="oRim"></output></div>
+<div class="sl"><label for="tBase">Wall at base</label><input type="range" id="tBase" min="0.0625" max="1.25" step="0.03125"><output id="oBase"></output></div>
+<div class="sl"><label for="bot">Bottom</label><input type="range" id="bot" min="0.125" max="1.5" step="0.03125"><output id="oBot"></output></div>
+<div class="row" style="margin-top:10px"><button class="chip" id="footBtn" aria-pressed="false">Keep the tenon as the foot</button></div>
+</div>
+<div id="spCtl" hidden>
+<div class="row pick">
+<button class="chip" id="pPrev" aria-label="Previous point">&#8249;</button>
+<span class="pname" id="pName" aria-live="polite"></span>
+<button class="chip" id="pNext" aria-label="Next point">&#8250;</button>
+<button class="chip" id="pCorner" aria-pressed="false">Sharp corner</button>
+<button class="chip" id="pAdd">Add point</button>
+<button class="chip" id="pDel">Remove</button>
+<button class="chip" id="zoomBtn" aria-pressed="false">Zoom in</button>
+</div>
+<div class="fields">
+<label>From left end<input type="number" id="pX" step="0.0625" min="0" inputmode="decimal"></label>
+<label>Diameter here<input type="number" id="pD" step="0.0625" min="0.0625" inputmode="decimal"></label>
+<label>Overall length<input type="number" id="len" step="0.125" min="1" inputmode="decimal"></label>
+</div>
+</div>
+</section>
+
+<section class="card" id="hollowCard" hidden>
+<h2>Hollow, parts and holding</h2>
+<div class="row" id="holTypes"></div>
+<p class="note" id="holNote"></p>
+<div class="row" id="holEnd" style="margin-top:10px"></div>
+<div class="row" id="splitRow" style="margin-top:10px"><button class="chip" id="splitBtn" aria-pressed="false">Two barrels</button></div>
+<div class="sl" id="slSeam"><label for="hSeam">Seam at</label><input type="range" id="hSeam" min="0.5" max="10" step="0.0625"><output id="oSeam"></output></div>
+<div class="sl" id="slDepth"><label for="hDepth">Depth</label><input type="range" id="hDepth" min="0.125" max="10" step="0.0625"><output id="oDepth"></output></div>
+<div class="sl" id="slDepth2"><label for="hDepth2">Lid depth</label><input type="range" id="hDepth2" min="0.25" max="10" step="0.0625"><output id="oDepth2"></output></div>
+<div class="sl" id="slWall"><label for="hWall">Wall</label><input type="range" id="hWall" min="0.0625" max="0.75" step="0.03125"><output id="oWall"></output></div>
+<div class="sl" id="slDia"><label for="hDia">Hole size</label><input type="range" id="hDia" min="0.125" max="2" step="0.015625"><output id="oDia"></output></div>
+<h3>Holding it</h3>
+<div class="row" id="holds"></div>
+<div class="sl" id="slTen"><label for="tLen">Tenon length</label><input type="range" id="tLen" min="0.25" max="1.5" step="0.0625"><output id="oTen"></output></div>
+</section>
+
+<section class="card">
+<div class="big" id="big"></div>
+<div class="facts" id="facts"></div>
+</section>
+
+<section class="card" id="sizeCard" hidden>
+<div class="head"><h2>Sizing cuts</h2><button class="chip" id="copyBtn">Copy list</button></div>
+<p class="hint">Set your calipers to each size and part down to it at the mark. Measured from the left (headstock) end.</p>
+<ol class="sizes" id="sizes"></ol>
+<textarea id="copyTxt" readonly hidden aria-label="Sizing list to copy"></textarea>
+</section>
+
+<section class="card">
+<h2>Shop notes</h2>
+<ul class="warns" id="warns"></ul>
+</section>
+
+<section class="card">
+<h2>Your lathe</h2>
+<div class="fields">
+<label>Swing<input type="number" id="swing" min="6" max="40" step="0.5" inputmode="decimal"></label>
+<label>Between centers<input type="number" id="centers" min="6" max="80" step="0.5" inputmode="decimal"></label>
+<label>Chuck jaw sweet spot<input type="number" id="jaw" min="0.75" max="6" step="0.0625" inputmode="decimal"></label>
+</div>
+<p class="hint" style="margin-top:8px">Set up for a JET 1221: 12&#8243; swing, 21&#8243; between centers. The sweet spot is the tenon size where your jaws close into a near-perfect circle; check the number for your jaw set.</p>
+</section>
+
+<section class="card">
+<h2>My designs</h2>
+<div class="save"><input type="text" id="dName" maxlength="40" placeholder="Name this design" aria-label="Design name"><button class="chip" id="dSave">Save</button></div>
+<ul class="dlist" id="dList"></ul>
+<p class="hint">Saved on this device only. Back them up to a file to move them to another phone or the app version.</p>
+<div class="row" style="margin-top:8px"><button class="chip" id="dBackup">Back up designs</button><label class="chip filebtn" for="dRestore">Restore from a file</label><input type="file" id="dRestore" accept=".json,application/json" hidden></div>
+<p class="hint" id="dMsg" aria-live="polite"></p>
+</section>
+</div>
+</main>
+
+<section class="woodband">
+<div>
+<h2>Wood</h2>
+<div class="woods" id="woods"></div>
+<div class="sub">
+<h3>Grain orientation</h3>
+<div class="row" id="grains"></div>
+<div class="row" style="margin-top:8px"><button class="chip" id="sapBtn" aria-pressed="false">Show sapwood</button></div>
+<p class="note" id="grainNote"></p>
+</div>
+<div class="sub">
+<h3>Finish</h3>
+<div class="row" id="finishes"></div>
+<p class="note" id="finishNote"></p>
+</div>
+</div>
+<div class="card tip" id="tip"></div>
+</section>
+
+<script src="three.min.js"></script>
+<script>
+window.__standalone = true;
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- data ---------- */
+const WOODS = [
+ {id:'cocobolo',name:'Cocobolo',fav:1,oily:1,lb:69,light:'#c75a2c',dark:'#57200f',streak:'#2a120b',sap:'#e7d3a2',sp:.12,con:.6,stk:.55,pores:.15,curl:0,seed:3.1,sapOn:0,
+  look:'Orange, red and purple-brown with dark streaks; it deepens toward red-brown with age and light.',
+  tip:['Dense and oily, it cuts cleanly and polishes to a natural shine right off a sharp tool.','Those oils can stop some finishes from curing. Wipe the surface with acetone or naphtha before oil or lacquer, or just sand high and buff with wax.','The dust is a well known sensitizer. Wear a good respirator and run dust collection, even for a quick sanding session.']},
+ {id:'ironwood',name:'Desert ironwood',fav:1,lb:74,light:'#7a5136',dark:'#2c1811',streak:'#1a0e09',sap:'#dcc48c',sp:.07,con:.55,stk:.35,pores:.1,curl:0,seed:7.7,sapOn:1,
+  look:'Deep brown to near black heartwood, often with a pale yellow sapwood edge.',
+  tip:['One of the hardest, heaviest woods you can turn, and it sinks in water. It dulls an edge fast, so keep the grinder handy and take light cuts.','So dense and oily that it takes a glassy polish with little more than sanding and buffing.','The trees are small, so blanks run small: perfect for little bowls, boxes, pens and tops. Most of what is sold comes from dead, downed trees in the Sonoran Desert. Wear a mask; the fine dust can irritate.']},
+ {id:'walnut',name:'Black walnut',lb:38,light:'#6e4c33',dark:'#3a2518',streak:'#2b1b11',sap:'#d2b98f',sp:.17,con:.45,stk:.3,pores:.35,curl:0,seed:1.3,sapOn:1,
+  look:'Chocolate heartwood with a creamy sapwood band.',
+  tip:['A dream on the lathe: cuts cleanly, holds detail, and oil makes the brown glow.','Leave some pale sapwood in for a bold contrast band.','Green walnut turns wet and easy, but it will move as it dries, so rough it out and let it rest.']},
+ {id:'maple',name:'Hard maple',lb:44,light:'#ead8b7',dark:'#d0b48c',streak:'#bfa07a',sap:'#efe1c4',sp:.14,con:.32,stk:.1,pores:.05,curl:0,seed:5.2,sapOn:0,
+  look:'Creamy white with faint growth rings.',
+  tip:['Hard and fine grained, so it holds crisp beads and coves. A favorite for scoops, dishes and kitchen tools since it has no taste or smell.','Dull tools and high speed can leave burn marks, so keep the edge fresh.','Oil-based finishes turn it warm gold over time; water-based ones keep it pale.']},
+ {id:'curly',name:'Curly maple',lb:42,light:'#e8d2ab',dark:'#c9a77a',streak:'#b8956a',sap:'#efe1c4',sp:.15,con:.3,stk:.1,pores:.05,curl:1,seed:9.4,sapOn:0,
+  look:'Pale with rippled bands that flip light and dark as it moves.',
+  tip:['The ripples are fibers that wave back and forth, so the bands swap light and dark as you turn it in the light. Spin it and watch.','That wavy grain loves to tear out. Sharp tools, light finishing cuts, and plenty of sanding.','An oil finish is what really makes the figure jump.']},
+ {id:'cherry',name:'Cherry',lb:35,light:'#b9714a',dark:'#8c4b2c',streak:'#6e3820',sap:'#dcc29a',sp:.15,con:.32,stk:.15,pores:.08,curl:0,seed:2.6,sapOn:0,
+  look:'Pinkish brown when fresh, deepening to rich red-brown.',
+  tip:['Smooth and friendly with fine, even grain. A great everyday bowl and box wood.','Fresh-cut cherry starts pale and pinkish and darkens a lot with light and time.','Oil brings that warm glow out early.']},
+ {id:'ash',name:'Ash',lb:42,light:'#e3d0a8',dark:'#a6865a',streak:'#8f7049',sap:'#ece0c4',sp:.22,con:.85,stk:.08,pores:1,curl:0,seed:4.4,sapOn:0,
+  look:'Light tan with bold growth rings and open pores.',
+  tip:['Ring-porous, so each growth ring reads as a bold band of open pores. The grain pattern on a face grain bowl is dramatic.','Tough and springy, which is why it has been the tool handle wood for centuries.','Those open pores show through a gloss finish unless you fill them first.']},
+ {id:'zircote',name:'Zircote',oily:1,lb:64,light:'#8a6a48',dark:'#2a1a10',streak:'#120a06',sap:'#d9c49a',sp:.09,con:.75,stk:.65,pores:.12,curl:0,seed:6.3,sapOn:0,
+  look:'Medium brown with bold black stripes and swirls, sometimes in a web-like pattern.',
+  tip:['A heavy, oily cousin of bocote that cuts cleanly and polishes to a deep shine off a sharp tool, a favorite for pens, boxes and handles.','Its oils can slow some finishes, so wipe it with acetone first, or just sand high and buff with wax.','Dense exotic dust can irritate skin and lungs, so wear a respirator and run dust collection.']},
+ {id:'bocote',name:'Bocote',oily:1,lb:53,light:'#c99a55',dark:'#4a2e17',streak:'#24150b',sap:'#e6d3a8',sp:.08,con:.85,stk:.45,pores:.12,curl:0,seed:8.1,sapOn:0,
+  look:'Golden tan with tight, wavy dark brown to black stripes, and little eye-shaped figure on flatsawn faces.',
+  tip:['Turns beautifully and the stripes really dance on a spindle, which is why pen and box turners love it.','Oily enough that a wipe of acetone before oil or lacquer helps the finish cure.','It has a spicy smell when cut. Wear a mask; the dust can irritate.']},
+ {id:'acacia',name:'Acacia',lb:45,light:'#b07a42',dark:'#6b4220',streak:'#4a2c14',sap:'#dcc49a',sp:.16,con:.45,stk:.22,pores:.25,curl:.45,seed:2.2,sapOn:1,
+  look:'Golden to warm brown with darker bands, often with a ripple that shimmers in the light.',
+  tip:['Hard, tough and fairly stable. Acacia covers many species, so blanks vary a lot in color and hardness.','A popular wood for salad bowls, boards and utensils, finished with food-safe oil.','Interlocked grain can tear out, so keep tools sharp and take light finishing cuts.']},
+ {id:'cedar',name:'Aromatic cedar',lb:33,light:'#b8695a',dark:'#7d3a33',streak:'#5a2a24',sap:'#efd9b0',sp:.12,con:.4,stk:.18,pores:.05,curl:0,seed:5.7,sapOn:1,
+  look:'Reddish purple heartwood with creamy sapwood streaks and small knots. Really a juniper, also sold as eastern red cedar.',
+  tip:['That cedar-chest smell fills the shop as you turn it, and it lingers in boxes, which is why it lines closets and keeps moths away.','Soft and splits easily, so use sharp tools, light cuts and plenty of support near knots.','Skip it for anything that touches food: the aromatic oils flavor food and can irritate. Great for boxes, ornaments and spindles.']},
+ {id:'mesquite',name:'Mesquite',lb:52,light:'#a5643a',dark:'#5e3017',streak:'#3d1d0d',sap:'#e3cc9a',sp:.14,con:.5,stk:.28,pores:.25,curl:0,seed:4.9,sapOn:1,
+  look:'Rich reddish brown that deepens with age, with a pale yellow sapwood edge, cracks and bark pockets.',
+  tip:['One of the most stable woods around, so bowls stay round and lids keep fitting as the seasons change.','Natural voids and cracks are common; many turners fill them with epoxy or crushed turquoise for a Southwest look.','A long-time favorite for boards and kitchen tools. Hard but friendly to turn.']},
+ {id:'olive',name:'Olive',lb:62,light:'#d9bf8f',dark:'#7b5a35',streak:'#3e2a16',sap:'#ece0bf',sp:.1,con:.5,stk:.6,pores:.08,curl:0,seed:1.9,sapOn:0,
+  look:'Creamy yellow to tan with wild, swirling dark brown streaks, so no two pieces look alike.',
+  tip:['Dense, oily and fine grained, it cuts like butter and polishes to a soft glow. A classic for spoons, scoops and small bowls.','Food-safe and loved in the kitchen; a food-safe oil or mineral oil and wax keeps it looking good.','Green olive cracks easily as it dries, so rough it out, seal the end grain, and dry it slowly. It smells faintly fruity when cut.']},
+ {id:'lignum',name:'Lignum vitae',oily:1,lb:78,light:'#6a6834',dark:'#2c2e17',streak:'#191b0d',sap:'#e3d39a',sp:.07,con:.55,stk:.5,pores:.06,curl:0,seed:9.9,sapOn:1,
+  look:'Olive green to dark greenish brown heartwood with a pale yellow sapwood edge; it darkens toward brown with age and light.',
+  tip:['The heaviest wood most turners will ever touch, and it sinks like a stone. So oily it lubricates itself: it was used for ship propeller bearings, mallets and old bowling balls.','Interlocked grain, but it cuts cleanly and polishes to a waxy shine right off the tool. Keep the edge fresh and take light cuts.','Its oils can stall finishes, so most turners just sand high and buff. It is a protected species, so buy from sellers who list its legal source, and wear a mask for the dust.']}
+];
+const FIN = [
+ {id:'raw',name:'Raw',b:1.08,s:.8,w:0,r:.88,cc:0,ccr:.5,note:'Straight off the tool: a little lighter, flatter and dustier than it will ever look again.'},
+ {id:'oil',name:'Oil',b:.84,s:1.2,w:.35,r:.5,cc:0,ccr:.5,note:'Oils like tung or linseed soak in, deepen the color and add an amber tone, with a soft satin sheen. Pale woods go golden.'},
+ {id:'wax',name:'Wax',b:.95,s:1.05,w:.05,r:.36,cc:.18,ccr:.5,note:'A soft, low glow that barely shifts the color. Easy to renew, but light protection against water.'},
+ {id:'lacquer',name:'Gloss lacquer',b:.82,s:1.22,w:.15,r:.42,cc:1,ccr:.04,note:'Builds a hard glossy film, and the grain looks deep, like it is under glass.'}
+];
+const GRAIN_B = [
+ {id:'face',name:'Face grain',note:'Fibers run across the bowl, the classic bowl blank. You get arcs of growth rings on the sides and end grain on two sides of the rim.'},
+ {id:'end',name:'End grain',note:'Fibers run up the lathe axis, like a short log. Rings make a bullseye on the rim and bottom, and straight grain runs up the walls. Common for hollow forms and boxes. If the pith is in the blank, cracks love to start there.'}
+];
+const GRAIN_S = [
+ {id:'board',name:'From a board',note:'Spindle grain: the fibers run the length of the piece, the normal way for spindles. The pith sits well outside the blank, so growth rings show as long stripes and flames down the sides.'},
+ {id:'branch',name:'Pith centered',note:'Cut from a branch or small log with the pith in the middle: rings make a bullseye on the ends and even stripes all the way round. Pretty on boxes, but the pith loves to crack as it dries, so drill it out or use dry wood.'}
+];
+const PRE_B = {
+ open:{name:'Open bowl',pts:[[1.7,.375],[3.3,.85],[4.4,1.8],[4.85,2.8],[4.95,3.45]],ten:[1,.375],tRim:.3125,tBase:.375,bot:.4375,grain:'face',foot:false},
+ dish:{name:'Shallow dish',pts:[[1.2,.375],[1.7,.47],[2.05,.68],[2.22,.98],[2.28,1.3]],ten:[1,.375],tRim:.1875,tBase:.25,bot:.25,grain:'face',foot:true},
+ ogee:{name:'Ogee',pts:[[1.5,.375],[3.1,1],[3.8,2],[3.45,3.1],[4.1,4.2]],ten:[1,.375],tRim:.25,tBase:.3125,bot:.375,grain:'face',foot:false},
+ calabash:{name:'Calabash',pts:[[.9,.375],[2.7,.95],[3.95,2.2],[3.95,3.3],[3.2,4.15]],ten:[.85,.375],tRim:.25,tBase:.3125,bot:.375,grain:'face',foot:false},
+ flared:{name:'Flared rim',pts:[[1.5,.375],[2.5,.95],[3,1.9],[3.7,2.8],[5.3,3.25]],ten:[1,.375],tRim:.25,tBase:.3125,bot:.375,grain:'face',foot:false},
+ hollow:{name:'Hollow form',pts:[[1.3,.375],[2.8,1.3],[3.5,3.1],[2.7,5.2],[.95,6.3]],ten:[1,.375],tRim:.25,tBase:.25,bot:.375,grain:'end',foot:false}
+};
+// spindle points: [distance from the left (headstock) end, radius, sharp corner]
+const PRE_S = {
+ blank:{name:'Round blank',pts:[[0,1,1],[1.5,1,0],[3,1,0],[4.5,1,0],[6,1,1]],hol:{type:'none',end:'R',depth:1,depth2:1,wall:.25,dia:.375},split:false,seam:3,hold:'centers',tl:.75,grain:'board'},
+ scoop:{name:'Scoop',pts:[[0,.4,0],[.45,.46,0],[1.6,.33,0],[3.1,.36,0],[3.7,.52,0],[4.3,.9,0],[5,1,0],[5.55,.95,1]],hol:{type:'cup',end:'R',depth:.95,depth2:1,wall:.1875,dia:.375},split:false,seam:2.75,hold:'chuck',tl:.75,grain:'board'},
+ handle:{name:'Tool handle',pts:[[0,.42,1],[.85,.42,1],[.95,.6,1],[2.4,.6,0],[5.6,.74,0],[8.4,.7,0],[9.5,.55,0],[10,.38,1]],hol:{type:'hole',end:'L',depth:2,depth2:1,wall:.25,dia:.375},split:false,seam:5,hold:'centers',tl:.75,grain:'board'},
+ dipper:{name:'Honey dipper',pts:[[0,.28,1],[2.6,.25,0],[3.3,.3,0],[3.6,.5,1],[3.85,.62,0],[4.1,.5,1],[4.25,.62,0],[4.5,.5,1],[4.65,.62,0],[4.9,.5,1],[5.05,.62,0],[5.3,.5,1],[5.45,.58,0],[5.7,.3,1]],hol:{type:'none',end:'R',depth:1,depth2:1,wall:.25,dia:.375},split:false,seam:3,hold:'centers',tl:.75,grain:'board'},
+ candle:{name:'Candlestick',pts:[[0,1.6,1],[.45,1.6,0],[.75,1.35,1],[1,.85,0],[2.2,.55,0],[2.6,.75,1],[2.9,.55,1],[4.8,.5,0],[5.6,.62,0],[6.6,.48,1],[6.85,.7,0],[7.1,.5,1],[8,.6,0],[8.6,.85,0],[9,.8,1]],hol:{type:'hole',end:'R',depth:.75,depth2:1,wall:.25,dia:.875},split:false,seam:4.5,hold:'chuck',tl:.75,grain:'board'},
+ box:{name:'Lidded box',pts:[[0,1.35,1],[.3,1.45,0],[1.6,1.5,0],[2.6,1.42,0],[3.1,1.1,0],[3.45,.55,0],[3.6,.18,1]],hol:{type:'box',end:'R',depth:1.6,depth2:.9,wall:.25,dia:.375},split:true,seam:2,hold:'chuck',tl:.75,grain:'branch'},
+ pen:{name:'Pen barrels',pts:[[0,.25,1],[1,.29,0],[2.05,.3,1],[2.15,.3,1],[3.2,.29,0],[4.2,.26,1]],hol:{type:'bore',end:'R',depth:1,depth2:1,wall:.25,dia:.2756},split:true,seam:2.1,hold:'mandrel',tl:.75,grain:'board'}
+};
+const HOL = [
+ {id:'none',name:'Solid',note:'Solid all the way through.'},
+ {id:'cup',name:'Cupped end',note:'The end is hollowed to follow the outside, like a scoop, goblet or egg cup. Hollowing needs the piece held in the chuck.'},
+ {id:'hole',name:'Drilled hole',note:'A straight hole drilled from the tailstock: a tool tang, a candle cup, a bottle stopper screw.'},
+ {id:'bore',name:'Bored through',note:'A hole all the way through for a brass tube or a rod, like a pen, pepper mill or lamp.'},
+ {id:'box',name:'Lidded box',note:'Cut into a base and a lid that fits over a short spigot. Hollowed end grain, held in the chuck.'}
+];
+const HOLDS = [
+ {id:'centers',name:'Between centers'},
+ {id:'chuck',name:'In the chuck'},
+ {id:'mandrel',name:'On a pen mandrel'}
+];
+const SL = .375; // box spigot length
+const RPM_MAX = 3600;
+
+const DEFB = {...JSON.parse(JSON.stringify(PRE_B.open)), preset:'open'}; delete DEFB.name;
+const spPreset = k => { const p = JSON.parse(JSON.stringify(PRE_S[k])); delete p.name; p.preset = k; return p; };
+const DEF = {mode:'bowl', b:DEFB, s:spPreset('scoop'), wood:'cocobolo', finish:'oil', lathe:false, tenon:true, lid:false, zoom:false, sel:2, sap:false,
+  swing:12, centers:21, jaw:2, step:0};
+
+let S = JSON.parse(JSON.stringify(DEF));
+const undoStack = [];
+const pushUndo = () => { undoStack.push(JSON.stringify(S)); if (undoStack.length > 60) undoStack.shift(); };
+
+/* ---------- formatting ---------- */
+const gcd = (a,b) => b ? gcd(b, a % b) : a;
+function inch(x, den = 16){
+  const n = Math.round(Math.max(0,x) * den), w = Math.floor(n / den), r = n % den;
+  if (!r) return w + '\u2033';
+  const g = gcd(r,den), f = (r/g) + '/' + (den/g);
+  return (w ? w + ' ' : '') + f + '\u2033';
+}
+const mm = x => (x * 25.4).toFixed(x * 25.4 < 20 ? 1 : 0).replace(/\.0$/, '') + ' mm';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const r50 = v => Math.max(100, Math.round(v / 50) * 50);
+function speeds(startDia, endDia){
+  const a = r50(Math.min(RPM_MAX, 6000 / Math.max(.5, startDia))), b = r50(Math.min(RPM_MAX, 9000 / Math.max(.5, endDia)));
+  return [a, Math.max(a, b)];
+}
+const amount = in3 => { const c = in3 / 14.4375; if (c >= 1) return `about ${c < 10 ? c.toFixed(1) : Math.round(c)} cups`; const t = in3 / .902; return `about ${t < 3 ? t.toFixed(1) : Math.round(t)} tablespoons`; };
+const weight = lb => lb >= 1 ? `about ${lb < 10 ? lb.toFixed(1) : Math.round(lb)} lb dry` : `about ${Math.max(1, Math.round(lb * 16))} oz dry`;
+
+/* ---------- shared geometry ---------- */
+function crSeg(p0,p1,p2,p3,n,out){
+  const a = .5, d = (u,v) => Math.max(1e-4, Math.hypot(v[0]-u[0], v[1]-u[1]) ** a);
+  const t0 = 0, t1 = t0 + d(p0,p1), t2 = t1 + d(p1,p2), t3 = t2 + d(p2,p3);
+  const L = (pa,pb,ta,tb,t) => [ (tb-t)/(tb-ta)*pa[0] + (t-ta)/(tb-ta)*pb[0], (tb-t)/(tb-ta)*pa[1] + (t-ta)/(tb-ta)*pb[1] ];
+  for (let i = 0; i < n; i++) {
+    const t = t1 + (t2 - t1) * i / n;
+    const A1 = L(p0,p1,t0,t1,t), A2 = L(p1,p2,t1,t2,t), A3 = L(p2,p3,t2,t3,t);
+    const B1 = L(A1,A2,t0,t2,t), B2 = L(A2,A3,t1,t3,t);
+    out.push(L(B1,B2,t1,t2,t));
+  }
+}
+function curve(P, n){
+  if (P.length === 2) return [P[0].slice(), P[1].slice()];
+  const m = P.length, out = [];
+  const Q = [[2*P[0][0]-P[1][0], 2*P[0][1]-P[1][1]], ...P, [2*P[m-1][0]-P[m-2][0], 2*P[m-1][1]-P[m-2][1]]];
+  for (let i = 1; i < Q.length - 2; i++) crSeg(Q[i-1],Q[i],Q[i+1],Q[i+2],n,out);
+  out.push(P[m-1].slice());
+  return out;
+}
+function revVol(L){ // closed loop of [r,y] around the axis, cubic inches
+  let v = 0;
+  for (let i = 0; i < L.length; i++) {
+    const a = L[i], b = L[(i+1) % L.length];
+    v += (a[0]*a[0] + a[0]*b[0] + b[0]*b[0]) * (b[1]-a[1]);
+  }
+  return Math.abs(v * Math.PI / 3);
+}
+function hardEdges(L){ // drop repeats, then double up sharp corners so the 3D shading keeps them crisp
+  const A = [];
+  L.forEach(p => { const q = A[A.length-1]; if (!q || Math.hypot(p[0]-q[0], p[1]-q[1]) > 1e-5) A.push([Math.max(0,p[0]), p[1]]); });
+  const out = [A[0]];
+  for (let i = 1; i < A.length - 1; i++) {
+    const u = [A[i][0]-A[i-1][0], A[i][1]-A[i-1][1]], v = [A[i+1][0]-A[i][0], A[i+1][1]-A[i][1]];
+    const c = (u[0]*v[0] + u[1]*v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1);
+    out.push(A[i]); if (c < .8) out.push(A[i].slice());
+  }
+  if (A.length > 1) out.push(A[A.length-1]);
+  return out;
+}
+
+/* ---------- bowl geometry ---------- */
+function outer(st){
+  const P = st.pts, n = P.length, out = [];
+  const pre = [2*P[0][0]-P[1][0], 2*P[0][1]-P[1][1]], post = [2*P[n-1][0]-P[n-2][0], 2*P[n-1][1]-P[n-2][1]];
+  const Q = [pre, ...P, post];
+  for (let i = 1; i < Q.length - 2; i++) crSeg(Q[i-1],Q[i],Q[i+1],Q[i+2],22,out);
+  out.push(P[n-1].slice());
+  return out.map(p => [Math.max(.02,p[0]), p[1]]);
+}
+function build(st){
+  const O = outer(st), ht = st.ten[1], tr = st.ten[0];
+  const len = [0];
+  for (let i = 1; i < O.length; i++) len.push(len[i-1] + Math.hypot(O[i][0]-O[i-1][0], O[i][1]-O[i-1][1]));
+  const tot = len[len.length-1];
+  const inn = O.map((p,i) => {
+    const a = O[Math.max(0,i-1)], b = O[Math.min(O.length-1,i+1)];
+    let dr = b[0]-a[0], dy = b[1]-a[1]; const l = Math.hypot(dr,dy) || 1; dr/=l; dy/=l;
+    const t = st.tBase + (st.tRim - st.tBase) * (len[i]/tot);
+    return [p[0] - dy*t, p[1] + dr*t];
+  });
+  const floorY = ht + st.bot, I = [];
+  let hitFloor = false;
+  for (let i = inn.length - 1; i >= 0; i--) {
+    const p = inn[i];
+    if (p[1] <= floorY) {
+      const q = inn[i+1] || p, f = (q[1]-floorY) / ((q[1]-p[1]) || 1);
+      I.push([Math.max(0, q[0] + (p[0]-q[0])*f), floorY]); hitFloor = true; break;
+    }
+    I.push([Math.max(.01,p[0]), p[1]]);
+  }
+  if (!hitFloor) I.push([I[I.length-1][0], floorY]);
+  const rim = O[O.length-1], rimIn = I[0];
+  let maxR = 0; O.forEach(p => { if (p[0] > maxR) maxR = p[0]; });
+  return {O, I, ht, tr, floorY, rim, rimIn, maxR, rimY: Math.max(rim[1], rimIn[1])};
+}
+function finished(g, tenon){
+  const L = [], dup = p => { L.push(p); L.push(p.slice()); };
+  if (tenon) { L.push([0,0]); dup([g.tr,0]); dup([g.tr,g.ht]); }
+  else L.push([0,g.ht]);
+  dup(g.O[0]);
+  for (let i = 1; i < g.O.length - 1; i++) L.push(g.O[i]);
+  dup(g.rim); dup(g.I[0]);
+  for (let i = 1; i < g.I.length - 1; i++) L.push(g.I[i]);
+  dup(g.I[g.I.length-1]); L.push([0,g.floorY]);
+  return L;
+}
+function solidOutside(g){
+  const L = [[0,0],[g.tr,0],[g.tr,0],[g.tr,g.ht],[g.tr,g.ht],g.O[0],g.O[0].slice()];
+  for (let i = 1; i < g.O.length - 1; i++) L.push(g.O[i]);
+  L.push(g.rim, g.rim.slice(), [0,g.rim[1]]);
+  return L;
+}
+function blankDims(g){ return {d: g.maxR*2 + .5, t: g.rimY + .5}; }
+function blankProfile(g){
+  const b = blankDims(g), R = b.d/2, y0 = -.25, y1 = b.t - .25;
+  return [[0,y0],[R,y0],[R,y0],[R,y1],[R,y1],[0,y1]];
+}
+function cavity(g){ return revVol([[0,g.floorY], ...g.I.slice().reverse(), [0,g.I[0][1]]]); }
+
+/* ---------- spindle geometry ----------
+   x runs along the lathe axis from the left (headstock) end; r is the radius. */
+function profile(sp){
+  const P = sp.pts.map(p => [p[0], p[1], p[2]]), out = [];
+  let run = [P[0]];
+  const flush = () => { curve(run.map(p => [p[0], p[1]]), 14).forEach(q => out.push(q)); };
+  for (let i = 1; i < P.length; i++) { run.push(P[i]); if (P[i][2] && i < P.length - 1) { flush(); run = [P[i]]; } }
+  flush();
+  let mx = -1;
+  return out.map(p => { mx = Math.max(mx, p[0]); return [mx, Math.max(.03, p[1])]; });
+}
+function rAt(prof, x){
+  if (x <= prof[0][0]) return prof[0][1];
+  for (let i = 1; i < prof.length; i++) {
+    const a = prof[i-1], b = prof[i];
+    if (x <= b[0]) return b[0] - a[0] < 1e-9 ? Math.max(a[1], b[1]) : a[1] + (b[1]-a[1]) * (x - a[0]) / (b[0] - a[0]);
+  }
+  return prof[prof.length-1][1];
+}
+function clip(prof, a, b){
+  const o = [[a, rAt(prof,a)]];
+  prof.forEach(p => { if (p[0] > a + 1e-6 && p[0] < b - 1e-6) o.push(p.slice()); });
+  o.push([b, rAt(prof,b)]);
+  return o;
+}
+function minWall(prof, a, b, r){
+  let m = Infinity;
+  prof.forEach(p => { if (p[0] >= a && p[0] <= b) m = Math.min(m, p[1] - r); });
+  return Math.min(m, rAt(prof,a) - r, rAt(prof,b) - r);
+}
+// hollow that follows the outside, with a rounded bottom. Returns [r,y] points ready for the loop.
+function cupInner(o, wall, depth, atEnd){
+  const n = o.length;
+  const off = o.map((p,i) => {
+    const A = o[Math.max(0,i-1)], B = o[Math.min(n-1,i+1)];
+    let dx = B[0]-A[0], dr = B[1]-A[1]; const l = Math.hypot(dx,dr) || 1; dx /= l; dr /= l;
+    return [p[0] + dr*wall, Math.max(.02, p[1] - dx*wall)];
+  });
+  const a = o[0][0], b = o[n-1][0];
+  const top = atEnd === 'R', open = top ? b : a, sgn = top ? -1 : 1, floor = open + sgn*depth;
+  const seq = top ? off.slice().reverse() : off; // from the opening inward
+  const rUntil = lim => { // walk inward until passing x = lim
+    const w = [];
+    for (let i = 0; i < seq.length; i++) {
+      const p = [top ? Math.min(b, seq[i][0]) : Math.max(a, seq[i][0]), seq[i][1]];
+      const past = top ? p[0] <= lim : p[0] >= lim;
+      if (past) { const q = w[w.length-1] || p, f = (q[0]-lim) / ((q[0]-p[0]) || 1); w.push([lim, q[1] + (p[1]-q[1])*f]); return w; }
+      w.push(p);
+    }
+    w.push([lim, w[w.length-1][1]]); return w;
+  };
+  const rf = rUntil(floor).pop()[1], k = Math.min(rf * .9, depth * .6);
+  const wallPts = rUntil(floor - sgn*k), rw = wallPts[wallPts.length-1][1];
+  const arc = [];
+  for (let j = 1; j <= 10; j++) { const t = j / 10 * Math.PI / 2; arc.push([floor - sgn*k*(1 - Math.sin(t)), rw * Math.cos(t)]); }
+  const pts = [...wallPts, ...arc].map(p => [p[1], p[0]]); // to [r, y]
+  return top ? pts : pts.reverse();
+}
+function stepped(steps, open, atEnd){ // flat bottomed hollow made of [radius, depth from opening] steps
+  const sgn = atEnd === 'R' ? -1 : 1, pts = [];
+  let d0 = 0;
+  steps.forEach(([r,d]) => { pts.push([r, open + sgn*d0], [r, open + sgn*d]); d0 = d; });
+  pts.push([0, open + sgn*d0]);
+  return atEnd === 'R' ? pts : pts.reverse();
+}
+function partLoop(o, cavA, cavB, rb){
+  const a = o[0][0], b = o[o.length-1][0], L = [];
+  if (rb) L.push([rb, a]); else if (cavA) L.push(...cavA); else L.push([0, a]);
+  o.forEach(p => L.push([p[1], p[0]]));
+  if (rb) L.push([rb, b], [rb, a]); else if (cavB) L.push(...cavB); else L.push([0, b]);
+  return hardEdges(L);
+}
+function spBuild(sp){
+  const prof = profile(sp), L = prof[prof.length-1][0], h = sp.hol;
+  let Rmax = 0, Rmin = Infinity;
+  prof.forEach(p => { Rmax = Math.max(Rmax, p[1]); Rmin = Math.min(Rmin, p[1]); });
+  const parts = [], g = {prof, L, Rmax, Rmin, parts, type:h.type};
+  const mk = (o, cavA, cavB, rb) => { const loop = partLoop(o, cavA, cavB, rb), outside = partLoop(o, null, null, rb);
+    return {a:o[0][0], b:o[o.length-1][0], o, loop, outside, vol:revVol(loop), cav:revVol(outside) - revVol(loop)}; };
+  if (h.type === 'box') {
+    const seam = clamp(sp.seam, .75, L - .75), Rs = rAt(prof, seam), rs = Math.max(.1, Rs - h.wall/2), rc = Math.max(.05, Rs - h.wall);
+    const bo = clip(prof, 0, seam); bo.push([seam, rs], [seam + SL, rs]);
+    const d1 = clamp(h.depth, .2, seam + SL - .2), d2 = clamp(h.depth2, SL + .1, L - seam - .15);
+    parts.push(mk(bo, null, stepped([[rc, d1]], seam + SL, 'R'), 0));
+    parts.push(mk(clip(prof, seam, L), stepped([[rs, SL], [rc, d2]], seam, 'L'), null, 0));
+    Object.assign(g, {seam, Rs, rs, rc, d1, d2, spigotWall: rs - rc});
+  } else if (h.type === 'bore') {
+    const rb = h.dia / 2;
+    if (sp.split) { const seam = clamp(sp.seam, .5, L - .5); parts.push(mk(clip(prof, 0, seam), null, null, rb), mk(clip(prof, seam, L), null, null, rb)); g.seam = seam; }
+    else parts.push(mk(clip(prof, 0, L), null, null, rb));
+    g.rb = rb; g.wallMin = minWall(prof, 0, L, rb);
+  } else if (h.type === 'cup') {
+    const o = clip(prof, 0, L), d = clamp(h.depth, .15, L - .3), c = cupInner(o, h.wall, d, h.end);
+    parts.push(mk(o, h.end === 'L' ? c : null, h.end === 'R' ? c : null, 0));
+    g.depth = d;
+  } else if (h.type === 'hole') {
+    const o = clip(prof, 0, L), d = clamp(h.depth, .15, L - .2), r = h.dia / 2, c = stepped([[r, d]], h.end === 'R' ? L : 0, h.end);
+    parts.push(mk(o, h.end === 'L' ? c : null, h.end === 'R' ? c : null, 0));
+    g.depth = d; g.rh = r; g.wallMin = h.end === 'R' ? minWall(prof, L - d, L, r) : minWall(prof, 0, d, r);
+  } else parts.push(mk(clip(prof, 0, L), null, null, 0));
+  g.side = Math.ceil((2*Rmax + .125) * 8) / 8;              // square blank
+  g.tr = Math.min(S.jaw / 2, g.side / 2 - .06);              // chuck tenon on the waste end
+  g.held = sp.hold === 'mandrel' && h.type !== 'bore' ? 'centers' : sp.hold;
+  g.blankLen = L + (g.held === 'chuck' ? sp.tl + .5 : 1) + (h.type === 'box' ? .25 : 0) + (h.type === 'box' && g.held === 'chuck' ? sp.tl : 0);
+  return g;
+}
+
+/* ---------- 3D ---------- */
+const stage = $('stage'), cv = $('gl');
+let R3 = null;
+try { if (window.THREE) R3 = init3D(); } catch (e) { R3 = null; console.error(e); }
+if (!R3) $('nogl').style.display = 'grid';
+
+function init3D(){
+  const T = THREE;
+  const renderer = new T.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  const scene = new T.Scene();
+  const cam = new T.PerspectiveCamera(32, 1, .1, 300);
+
+  // shop environment for reflections
+  const ec = document.createElement('canvas'); ec.width = 512; ec.height = 256;
+  const x = ec.getContext('2d');
+  const gr = x.createLinearGradient(0,0,0,256); gr.addColorStop(0,'#5a4a3c'); gr.addColorStop(.5,'#2a2019'); gr.addColorStop(1,'#120c08');
+  x.fillStyle = gr; x.fillRect(0,0,512,256);
+  const blob = (cx,cy,rx,col) => { const g2 = x.createRadialGradient(cx,cy,0,cx,cy,rx); g2.addColorStop(0,col); g2.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(cx-rx,cy-rx,rx*2,rx*2); };
+  blob(140,70,70,'rgba(255,250,240,1)'); blob(390,60,48,'rgba(255,214,160,.95)'); blob(260,40,30,'rgba(255,255,255,.7)');
+  const et = new T.CanvasTexture(ec); et.mapping = T.EquirectangularReflectionMapping; et.encoding = T.sRGBEncoding;
+  const pm = new T.PMREMGenerator(renderer);
+  scene.environment = pm.fromEquirectangular(et).texture;
+
+  scene.add(new T.HemisphereLight(0xfff0dc, 0x2a1a10, .55));
+  const key = new T.DirectionalLight(0xffe7c4, 1.25); key.position.set(5,9,6); scene.add(key);
+  const rimL = new T.DirectionalLight(0xbcd2ff, .35); rimL.position.set(-7,3,-5); scene.add(rimL);
+
+  const U = {uLight:{value:new T.Color()},uDark:{value:new T.Color()},uStreak:{value:new T.Color()},uSap:{value:new T.Color()},
+    uSpacing:{value:.15},uContrast:{value:.5},uStreakAmt:{value:.3},uSapR:{value:999},uCurl:{value:0},uPores:{value:.1},
+    uEnd:{value:0},uPith:{value:new T.Vector2(6,0)},uSeed:{value:1}};
+  const mat = new T.MeshPhysicalMaterial({color:0xffffff, roughness:.5, metalness:0, clearcoat:0, clearcoatRoughness:.1, side:T.DoubleSide, envMapIntensity:.9});
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+uniform vec3 uLight; uniform vec3 uDark; uniform vec3 uStreak; uniform vec3 uSap;
+uniform float uSpacing; uniform float uContrast; uniform float uStreakAmt; uniform float uSapR;
+uniform float uCurl; uniform float uPores; uniform float uEnd; uniform vec2 uPith; uniform float uSeed;
+varying vec3 vObj;
+float wHash(vec3 p){ p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float wNoise(vec3 q){ vec3 i = floor(q); vec3 f = fract(q); f = f * f * (3.0 - 2.0 * f);
+  float a = mix(mix(wHash(i), wHash(i + vec3(1.0,0.0,0.0)), f.x), mix(wHash(i + vec3(0.0,1.0,0.0)), wHash(i + vec3(1.0,1.0,0.0)), f.x), f.y);
+  float b = mix(mix(wHash(i + vec3(0.0,0.0,1.0)), wHash(i + vec3(1.0,0.0,1.0)), f.x), mix(wHash(i + vec3(0.0,1.0,1.0)), wHash(i + vec3(1.0,1.0,1.0)), f.x), f.y);
+  return mix(a, b, f.z); }
+float wFbm(vec3 q){ float v = 0.0; float a = 0.5; for (int k = 0; k < 4; k++) { v += a * wNoise(q); q *= 2.03; a *= 0.5; } return v; }`)
+      .replace('vec4 diffuseColor = vec4( diffuse, opacity );', `
+vec3 wq = uEnd > 0.5 ? vec3(vObj.y, vObj.x, vObj.z) : vObj;
+float wFib = wq.x;
+vec2 wCr = wq.yz - uPith;
+float wWarp = wFbm(vec3(wFib * 0.35, wq.y * 0.6, wq.z * 0.6) + uSeed) - 0.5;
+float wD = length(wCr) + wWarp * uSpacing * 5.0;
+float wRt = fract(wD / uSpacing);
+float wLate = smoothstep(0.45, 0.8, wRt) * (1.0 - smoothstep(0.9, 1.0, wRt));
+float wFine = wNoise(vec3(wFib * 0.7, wCr * 12.0) + uSeed);
+float wSt = wFbm(vec3(wFib * 0.22, wCr * 2.4) + uSeed * 1.7);
+float wSk = smoothstep(0.52, 0.74, wSt) * uStreakAmt;
+vec3 wCol = mix(uLight, uDark, clamp(wLate * uContrast + (wFine - 0.5) * 0.3, 0.0, 1.0));
+wCol = mix(wCol, uStreak, wSk);
+float wPore = step(0.8, wNoise(vec3(wFib * 1.6, wCr * 50.0) + uSeed));
+float wEarly = 1.0 - smoothstep(0.06, 0.3, wRt);
+wCol = mix(wCol, uDark * 0.5, wPore * (wEarly * uPores * 0.85 + 0.05 * uPores));
+float wCurl = sin(wFib * 14.0 + wNoise(vec3(wFib * 0.5, wCr * 0.8)) * 3.0);
+float wView = sin(atan(vNormal.x, vNormal.z) * 2.0 + vNormal.y * 3.0);
+wCol *= 1.0 + uCurl * 0.28 * wCurl * wView;
+float wSap = smoothstep(uSapR - 0.12, uSapR + 0.12, length(wCr) + wWarp * 0.3);
+wCol = mix(wCol, uSap, wSap);
+float wRough = wLate * 0.06 + wPore * wEarly * uPores * 0.25;
+vec4 diffuseColor = vec4( wCol * diffuse, opacity );`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + wRough, 0.04, 1.0);');
+  };
+
+  const steel = new T.MeshStandardMaterial({color:0x8a8f96, metalness:.85, roughness:.38});
+  const iron = new T.MeshStandardMaterial({color:0x2d3a33, metalness:.4, roughness:.6});
+  const brass = new T.MeshStandardMaterial({color:0xc9a043, metalness:.9, roughness:.3, side:T.DoubleSide});
+  const pine = new T.MeshStandardMaterial({color:new T.Color('#d8b98a').convertSRGBToLinear(), roughness:.8, metalness:0, side:T.DoubleSide});
+
+  const outerG = new T.Group(), spin = new T.Group(); outerG.add(spin); scene.add(outerG);
+  // bowl pieces
+  const bowl = new T.Mesh(new T.BufferGeometry(), mat); spin.add(bowl);
+  const chuck = new T.Group(); spin.add(chuck);
+  const chuckBody = new T.Mesh(new T.CylinderGeometry(1.9,1.9,1.4,48), steel); chuck.add(chuckBody);
+  const jaws = [0,1,2,3].map(k => { const j = new T.Mesh(new T.BoxGeometry(.55,1,.7), steel); j.userData.a = k*Math.PI/2; chuck.add(j); return j; });
+  const setChuck = (tr, ht, base) => {
+    chuck.position.y = base - .7;
+    jaws.forEach(j => { const r = tr + .28; j.position.set(Math.cos(j.userData.a)*r, .7 + ht/2 - .05, Math.sin(j.userData.a)*r); j.scale.y = Math.max(.3, ht + .1); j.rotation.y = -j.userData.a; });
+  };
+  const plate = new T.Mesh(new T.CylinderGeometry(2.4,2.4,.45,48), steel); spin.add(plate);
+  const jam = new T.Mesh(new T.BufferGeometry(), pine); spin.add(jam);
+  const tail = new T.Group(); spin.add(tail);
+  const tip = new T.Mesh(new T.ConeGeometry(.32,.7,32), steel); tip.position.y = -.35; tail.add(tip);
+  const quill = new T.Mesh(new T.CylinderGeometry(.55,.55,1.8,32), steel); quill.position.y = -1.6; tail.add(quill);
+  function setJam(g){ // scrap block with a slightly tapered recess the rim presses into
+    const rr = g.rim[0], R = rr + .5, d = .25;
+    const L = [[0,d],[rr*.97,d],[rr*.97,d],[rr+.02,0],[rr+.02,0],[R,0],[R,0],[R,1.6],[R,1.6],[0,1.6]].map(p => new T.Vector2(p[0], p[1]));
+    jam.geometry.dispose(); jam.geometry = new T.LatheGeometry(L, 72);
+    jam.position.y = g.rim[1] - d;
+  }
+  const head = new T.Mesh(new T.BoxGeometry(4,2.6,4.2), iron); outerG.add(head);
+  const tailBlock = new T.Mesh(new T.BoxGeometry(3.2,2.2,3.2), iron); outerG.add(tailBlock);
+
+  // spindle pieces
+  const parts = [], tubes = [];
+  const partMesh = i => { if (!parts[i]) { parts[i] = new T.Mesh(new T.BufferGeometry(), mat); spin.add(parts[i]); } return parts[i]; };
+  const tubeMesh = i => { if (!tubes[i]) { tubes[i] = new T.Mesh(new T.CylinderGeometry(1,1,1,28,1,true), brass); spin.add(tubes[i]); } return tubes[i]; };
+  const spur = new T.Group(); spin.add(spur);
+  { const c = new T.Mesh(new T.ConeGeometry(.16,.3,24), steel); c.position.y = -.15; spur.add(c);
+    const sh = new T.Mesh(new T.CylinderGeometry(.42,.5,1.4,32), steel); sh.position.y = -.95; spur.add(sh);
+    [0,1,2,3].forEach(k => { const p = new T.Mesh(new T.BoxGeometry(.08,.25,.32), steel); const a = k*Math.PI/2 + Math.PI/4; p.position.set(Math.cos(a)*.26, -.12, Math.sin(a)*.26); p.rotation.y = -a; spur.add(p); }); }
+  const live = new T.Group(); spin.add(live);
+  { const c = new T.Mesh(new T.ConeGeometry(.3,.6,32), steel); c.rotation.x = Math.PI; c.position.y = .3; live.add(c);
+    const q = new T.Mesh(new T.CylinderGeometry(.5,.5,1.4,32), steel); q.position.y = 1.3; live.add(q); }
+  const mandrel = new T.Group(); spin.add(mandrel);
+  const rod = new T.Mesh(new T.CylinderGeometry(.1,.1,1,20), steel); mandrel.add(rod);
+  const bush = [0,1,2,3].map(() => { const m = new T.Mesh(new T.CylinderGeometry(1,1,.14,32), steel); mandrel.add(m); return m; });
+  const nut = new T.Mesh(new T.CylinderGeometry(.32,.32,.3,6), steel); mandrel.add(nut);
+
+  const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+  const sx = sc.getContext('2d'), sg = sx.createRadialGradient(64,64,0,64,64,64);
+  sg.addColorStop(0,'rgba(0,0,0,.55)'); sg.addColorStop(1,'rgba(0,0,0,0)'); sx.fillStyle = sg; sx.fillRect(0,0,128,128);
+  const shadow = new T.Mesh(new T.PlaneGeometry(1,1), new T.MeshBasicMaterial({map:new T.CanvasTexture(sc), transparent:true, depthWrite:false}));
+  shadow.rotation.x = -Math.PI/2; scene.add(shadow);
+
+  const V = {yaw:.6, yawT:.6, pitch:.5, zoom:1, spin:0, vel:0, rot:0, rotT:0, c:2, cT:2, dist:20, hw:4, hh:4, latheOn:false, bench:true};
+  const lathe2 = (L, segs = 96) => new T.LatheGeometry(L.map(p => new T.Vector2(Math.max(0,p[0]), p[1])), segs);
+  const setGeo = (mesh, geo) => { mesh.geometry.dispose(); mesh.geometry = geo; };
+
+  function resize(){
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false); cam.aspect = w / Math.max(1,h); cam.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize); ro.observe(stage); resize();
+
+  // pointer: horizontal spins the piece, vertical tilts the view, pinch zooms
+  const ptrs = new Map(); let pinch0 = 0, zoom0 = 1, last = 0;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); last = performance.now();
+    if (ptrs.size === 2) { const [a,b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x-b.x, a.y-b.y); zoom0 = V.zoom; } });
+  cv.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId); if (!p) return;
+    if (ptrs.size === 2) { p.x = e.clientX; p.y = e.clientY; const [a,b] = [...ptrs.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y);
+      V.zoom = Math.min(2.2, Math.max(.3, zoom0 * pinch0 / Math.max(10,d))); return; }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y, now = performance.now(), dt = Math.max(8, now - last); last = now;
+    p.x = e.clientX; p.y = e.clientY;
+    V.spin += dx * .012; V.vel = dx * .012 / (dt/1000) * .9;
+    V.pitch = Math.min(1.45, Math.max(-.35, V.pitch + dy * .008));
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (performance.now() - last > 80) V.vel = 0; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); V.zoom = Math.min(2.2, Math.max(.3, V.zoom * Math.exp(e.deltaY * .001))); }, {passive:false});
+
+  const tan16 = Math.tan(16 * Math.PI / 180);
+  let t0 = performance.now();
+  function frame(now){
+    const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
+    if (V.latheOn) V.vel += (9 - V.vel) * Math.min(1, dt * 2.5);
+    else V.vel *= Math.pow(.12, dt);
+    if (!ptrs.size) V.spin += V.vel * dt;
+    V.rot += (V.rotT - V.rot) * Math.min(1, dt * 5);
+    V.c += (V.cT - V.c) * Math.min(1, dt * 8);
+    V.yaw += (V.yawT - V.yaw) * Math.min(1, dt * 5);
+    const need = Math.max(V.hh / tan16, V.hw / (tan16 * Math.max(.3, cam.aspect))) * 1.16;
+    V.dist += (need - V.dist) * Math.min(1, dt * 6);
+    outerG.rotation.z = V.rot;
+    spin.position.y = -V.c;
+    spin.rotation.y = V.spin;
+    shadow.visible = V.bench && Math.abs(V.rot - V.rotT) < .2;
+    const d = V.dist * V.zoom;
+    cam.position.set(Math.sin(V.yaw)*Math.cos(V.pitch)*d, Math.sin(V.pitch)*d, Math.cos(V.yaw)*Math.cos(V.pitch)*d);
+    cam.lookAt(0, 0, 0);
+    renderer.render(scene, cam);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function setWood(st, f, grain, g){
+    const w0 = WOODS.find(v => v.id === st.wood) || WOODS[0], w = {...w0, sapOn: w0.sapOn && st.sap}; // sapwood only when asked for
+    const tone = hex => { const c = new T.Color(hex); const h = {}; c.getHSL(h);
+      h.h = h.h + (0.08 - h.h) * f.w * .25; h.s = Math.min(1, h.s * f.s); h.l = Math.min(.95, h.l * f.b);
+      c.setHSL(h.h, h.s, h.l); return c.convertSRGBToLinear(); };
+    U.uLight.value.copy(tone(w.light)); U.uDark.value.copy(tone(w.dark)); U.uStreak.value.copy(tone(w.streak)); U.uSap.value.copy(tone(w.sap));
+    U.uSpacing.value = w.sp; U.uContrast.value = w.con; U.uStreakAmt.value = w.stk; U.uCurl.value = w.curl; U.uPores.value = w.pores; U.uSeed.value = w.seed;
+    if (grain === 'face') { U.uEnd.value = 0; const yp = g.rimY + Math.max(2.5, g.maxR * .9), zp = .6; U.uPith.value.set(yp, zp); U.uSapR.value = w.sapOn ? Math.hypot(yp - (g.ht + g.floorY) / 2, zp) : 999; } // sapwood toward the bark side, under the foot
+    else if (grain === 'end') { U.uEnd.value = 1; U.uPith.value.set(.3, .15); U.uSapR.value = w.sapOn ? g.maxR - .3 : 999; }
+    else if (grain === 'branch') { U.uEnd.value = 1; U.uPith.value.set(.04, .03); U.uSapR.value = w.sapOn ? g.Rmax - .15 : 999; } // a band of sapwood round the outside
+    else { U.uEnd.value = 1; const px = g.Rmax * 2.2 + 1.2; U.uPith.value.set(px, .7); U.uSapR.value = w.sapOn ? Math.hypot(px, .7) + g.Rmax * .55 : 999; } // sapwood stripe on the side away from the pith
+    mat.roughness = f.r; mat.clearcoat = f.cc; mat.clearcoatRoughness = f.ccr;
+  }
+
+  function showBowl(g, st, v){
+    parts.forEach(m => m.visible = false); tubes.forEach(m => m.visible = false);
+    spur.visible = live.visible = mandrel.visible = tailBlock.visible = false;
+    bowl.visible = true;
+    const mode = v.shape, L = mode === 'blank' ? blankProfile(g) : mode === 'outside' ? solidOutside(g) : finished(g, v.tenon);
+    setGeo(bowl, lathe2(L));
+    const bot = mode === 'blank' ? -.25 : (v.tenon ? 0 : g.ht), top = mode === 'blank' ? blankDims(g).t - .25 : g.rimY;
+    const rad = mode === 'blank' ? blankDims(g).d/2 : g.maxR;
+    V.cT = (bot + top) / 2; V.hw = V.hh = Math.hypot(rad, (top - bot)/2 + .4) * .97;
+    if (v.hold !== 'none') { V.hw = Math.max(V.hw, (top - bot)/2 + 2.4); V.hh = Math.max(V.hh, Math.max(rad, 2.4) + .5); } // room for the chuck and headstock
+    setChuck(g.tr, g.ht, 0); chuckBody.position.y = 0;
+    plate.position.y = top + .225;
+    const onLathe = v.hold !== 'none', reversed = v.hold === 'plate' || v.hold === 'jam';
+    V.rotT = onLathe ? (reversed ? Math.PI/2 : -Math.PI/2) : 0;
+    V.yawT = .6; V.bench = !onLathe;
+    shadow.position.y = -V.cT + bot - .01; { const s = rad * 3; shadow.scale.set(s, s, 1); }
+    V.latheOn = onLathe && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (onLathe && !V.latheOn) V.vel = 0;
+    chuck.visible = v.hold === 'chuck';
+    plate.visible = v.hold === 'plate';
+    jam.visible = tail.visible = v.hold === 'jam';
+    if (v.hold === 'jam') setJam(g);
+    head.visible = onLathe; head.scale.setScalar(1);
+    head.position.set(0, reversed ? top - V.cT + (v.hold === 'jam' ? 1.35 : .45) + 1.3 : -V.cT - 1.4 - 1.3, 0);
+    const f = v.fin ? (FIN.find(q => q.id === st.finish) || FIN[0]) : FIN[0];
+    setWood(st, f, st.b.grain, g);
+  }
+
+  function showSpin(g, st, v){
+    bowl.visible = plate.visible = jam.visible = tail.visible = false;
+    const sp = st.s, list = [], L = g.L, R = g.Rmax, rb = g.rb || 0;
+    const sideR = g.side / Math.SQRT2;
+    const off = i => i === 1 ? (g.type === 'box' && v.open ? Math.max(1.2, R) : g.type === 'bore' && sp.split ? .3 : 0) : 0;
+    const chuckHeld = v.hold === 'chuck', tl = chuckHeld ? sp.tl : 0;
+    const splitView = v.shape === 'full' || (g.type === 'bore' && sp.split);
+    if (v.shape === 'blank') {
+      const segs = splitView && g.parts.length > 1 ? g.parts.map(p => [p.a - .03, p.b + .03]) : [[-tl - (chuckHeld ? .25 : .5), L + .5]];
+      segs.forEach(([a,b], i) => { const geo = new T.BoxGeometry(g.side, b - a, g.side); geo.translate(0, (a + b) / 2, 0); list.push({geo, off: segs.length > 1 ? off(i) : 0}); });
+    } else if (v.shape === 'round') {
+      const segs = splitView && g.parts.length > 1 ? g.parts.map(p => [p.a, p.b]) : [[0, L + (chuckHeld ? .4 : .5)]];
+      segs.forEach(([a,b], i) => list.push({geo: lathe2(hardEdges(rb ? [[rb,a],[R,a],[R,b],[rb,b],[rb,a]] : [[0,a],[R,a],[R,b],[0,b]])), off: segs.length > 1 ? off(i) : 0}));
+    } else if (v.shape === 'outside') {
+      if (splitView) g.parts.forEach((p,i) => list.push({geo: lathe2(p.outside), off: off(i)}));
+      else list.push({geo: lathe2(partLoop(clip(g.prof, 0, L), null, null, 0)), off:0});
+    } else g.parts.forEach((p,i) => list.push({geo: lathe2(p.loop), off: off(i)}));
+    if (chuckHeld && v.shape !== 'blank') list.push({geo: lathe2(hardEdges([[0,-tl],[g.tr,-tl],[g.tr,0],[0,0]])), off:0});
+    list.forEach((it,i) => { const m = partMesh(i); setGeo(m, it.geo); m.position.y = it.off; m.visible = true; });
+    for (let i = list.length; i < parts.length; i++) parts[i].visible = false;
+    // brass tubes in bored parts
+    tubes.forEach(m => m.visible = false);
+    if (rb && v.shape !== 'blank') g.parts.forEach((p,i) => { const m = tubeMesh(i); m.scale.set(rb, p.b - p.a, rb); m.position.y = (p.a + p.b)/2 + (splitView ? off(i) : 0); m.visible = true; });
+    // fixtures
+    const onLathe = v.hold !== 'none';
+    const lift = splitView ? off(1) : 0, right = L + lift;
+    spur.visible = v.hold === 'centers'; spur.position.y = 0;
+    live.visible = !!(v.hold === 'centers' || v.hold === 'mandrel' || (chuckHeld && v.tail));
+    live.position.y = (v.hold === 'mandrel' ? right + .9 : right) + (v.shape === 'blank' || v.shape === 'round' ? .5 : 0);
+    mandrel.visible = v.hold === 'mandrel';
+    if (mandrel.visible) {
+      rod.scale.y = right + 2.3; rod.position.y = (right - 1.4 + .9) / 2;
+      const ends = [];
+      g.parts.forEach((p,i) => { const o = splitView ? off(i) : 0; ends.push([p.a + o, rAt(g.prof, p.a)], [p.b + o, rAt(g.prof, Math.min(p.b, L))]); });
+      bush.forEach((b,i) => { const e = ends[i]; b.visible = !!e; if (!e) return; const isStart = i % 2 === 0; b.position.y = e[0] + (isStart ? -.07 : .07); b.scale.set(e[1], 1, e[1]); });
+      nut.position.y = right + .6;
+    }
+    chuck.visible = chuckHeld;
+    if (chuckHeld) { setChuck(g.tr, tl, -tl); chuckBody.position.y = 0; }
+    const leftEdge = chuckHeld ? -tl - 1.4 : v.hold === 'mandrel' ? -1.4 : v.hold === 'centers' ? -1.65 : 0;
+    const rightEdge = (live.visible ? live.position.y + 2 : right) + .1;
+    const hs = clamp(.55 + R * .45, .55, 1); // headstock and tailstock drawn smaller for small work
+    head.visible = onLathe; head.scale.setScalar(hs); head.position.set(0, leftEdge - 1.3 * hs, 0);
+    tailBlock.visible = live.visible && onLathe; tailBlock.scale.setScalar(hs); tailBlock.position.set(0, rightEdge + 1.1 * hs, 0);
+    const lo = onLathe ? leftEdge - 2.6 * hs : (chuckHeld ? -tl : 0), hi = onLathe ? (tailBlock.visible ? rightEdge + 2.2 * hs : right) : right;
+    V.cT = (lo + hi) / 2; head.position.y -= V.cT; tailBlock.position.y -= V.cT; V.hw = (hi - lo) / 2 + .3 + R * .35; V.hh = Math.max(R, onLathe ? 2.1 * hs : 0) + .4 + R * .8;
+    V.rotT = -Math.PI/2; V.yawT = .22; V.bench = !onLathe;
+    shadow.position.y = -R - .02; shadow.scale.set((right + 1) * 1.15, Math.max(1.5, R * 4), 1);
+    V.latheOn = onLathe && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (onLathe && !V.latheOn) V.vel = 0;
+    const f = v.fin ? (FIN.find(q => q.id === st.finish) || FIN[0]) : FIN[0];
+    setWood(st, f, sp.grain, g);
+  }
+
+  return { update(g, st, v){ (st.mode === 'bowl' ? showBowl : showSpin)(g, st, v); },
+    snap(){ // picture of the 3D view on the stage's dark background
+      renderer.render(scene, cam);
+      const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+      const x2 = c.getContext('2d'), gg = x2.createRadialGradient(c.width/2, c.height*.3, 0, c.width/2, c.height*.3, c.width*.9);
+      gg.addColorStop(0, '#4a3426'); gg.addColorStop(.55, '#211610'); gg.addColorStop(1, '#0f0a07');
+      x2.fillStyle = gg; x2.fillRect(0, 0, c.width, c.height); x2.drawImage(cv, 0, 0);
+      return {url: c.toDataURL('image/jpeg', .9), w: c.width, h: c.height};
+    } };
+}
+
+/* ---------- profile editor (SVG) ---------- */
+const svg = $('prof');
+let drag = null, vbNow = {x:0, y:0, w:10, h:10}, dragAt = null;
+const GAIN = .35; // spindle dots move about a third as far as your finger, for fine control
+function toIn(e){
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y];
+}
+const pxUnit = () => vbNow.w / Math.max(1, svg.getBoundingClientRect().width);
+function VB(g){
+  if (dragAt) return dragAt.vb; // hold the view still while dragging so the dot doesn't run away
+  if (S.mode === 'bowl') { const W = Math.max(6.5, S.swing/2 + .6); return {x:-W, y:-7.7, w:2*W, h:8.5}; }
+  const tl = g.held === 'chuck' ? S.s.tl + .4 : 0, H = Math.max(g.Rmax + .55, 1.4);
+  let x0 = -.6 - tl, w = g.L + 1.2 + tl;
+  if (S.zoom && w > 5.5) { const c = S.s.pts[S.sel] ? S.s.pts[S.sel][0] : g.L/2; w = 5.5; x0 = clamp(c - w/2, -.6 - tl, g.L + .6 - w); }
+  return {x:x0, y:-H, w, h:2*H + .55};
+}
+function handlesB(){ const B = S.b; return [...B.pts.map((p,i) => ({k:i, x:p[0], y:-p[1]})), {k:'t', x:B.ten[0], y:-B.ten[1]}]; }
+function handlesS(g){
+  const sp = S.s, h = sp.hol, out = sp.pts.map((p,i) => ({k:i, x:p[0], y:-p[1]}));
+  if (g.seam !== undefined) out.push({k:'seam', x:g.seam, y:-(g.Rmax + .3)});
+  if (h.type === 'cup' || h.type === 'hole') out.push({k:'dep', x: h.end === 'R' ? g.L - g.depth : g.depth, y:0});
+  if (h.type === 'box') { out.push({k:'dep', x:g.seam + SL - g.d1, y:0}, {k:'dep2', x:g.seam + g.d2, y:0}); }
+  return out;
+}
+let gNow = null;
+svg.addEventListener('pointerdown', e => {
+  const [x,y] = toIn(e), k = pxUnit();
+  let best = null, bd = Infinity;
+  if (S.mode === 'bowl') {
+    const ax = Math.abs(x);
+    handlesB().forEach(h => { const d = Math.hypot(h.x - ax, h.y - y); if (d < bd) { bd = d; best = h; } });
+    if (bd > Math.max(1.1, 26 * k)) best = null;
+  } else {
+    const ay = -Math.abs(y); // either half
+    handlesS(gNow).forEach(h => { const d = Math.hypot(h.x - x, h.y - (h.k === 'dep' || h.k === 'dep2' ? y : ay)); if (d < bd) { bd = d; best = h; } });
+    if (bd > 26 * k) best = null;
+  }
+  if (!best) return;
+  e.preventDefault(); pushUndo(); drag = best.k;
+  if (S.mode !== 'bowl') { const sp = S.s, h = sp.hol;
+    dragAt = {cx:e.clientX, cy:e.clientY, k, vb:vbNow, half: y > 0 && typeof best.k === 'number' ? -1 : 1, moved:false,
+      pt: typeof best.k === 'number' ? sp.pts[best.k].slice() : null, seam: gNow.seam, depth: h.type === 'box' ? gNow.d1 : (gNow.depth || h.depth), depth2: gNow.d2}; }
+  if (S.mode === 'bowl') S.b.preset = ''; else { S.s.preset = ''; if (typeof best.k === 'number') S.sel = best.k; }
+  svg.setPointerCapture(e.pointerId); render();
+});
+svg.addEventListener('pointermove', e => {
+  if (drag === null) return;
+  const [x,y] = toIn(e);
+  if (S.mode === 'bowl') {
+    const r = Math.abs(x), yy = -y, B = S.b, P = B.pts;
+    if (drag === 't') { B.ten[0] = Math.min(4, Math.max(.4, r)); B.ten[1] = Math.min(Math.min(1.2, P[1][1] - .2), Math.max(.12, yy)); P[0][1] = B.ten[1]; }
+    else { const k = drag; P[k][0] = Math.min(Math.max(6.5, S.swing/2 + .4), Math.max(.25, r));
+      if (k > 0) { const lo = P[k-1][1] + .15, hi = k < P.length - 1 ? P[k+1][1] - .15 : 7.3; P[k][1] = Math.min(hi, Math.max(lo, yy)); } }
+  } else {
+    const sp = S.s, P = sp.pts, g = gNow, D = dragAt;
+    const mx = e.clientX - D.cx, my = e.clientY - D.cy;
+    if (!D.moved && Math.hypot(mx, my) < 5) return; // a tap just picks the dot
+    D.moved = true;
+    const dx = mx * D.k * GAIN, dr = -my * D.k * GAIN * D.half, snap = v => Math.round(v * 32) / 32;
+    if (drag === 'seam') sp.seam = snap(clamp(D.seam + dx, .75, g.L - .75));
+    else if (drag === 'dep') { const h = sp.hol;
+      if (h.type === 'box') h.depth = snap(clamp(D.depth - dx, .2, g.seam + SL - .2));
+      else h.depth = snap(clamp(D.depth + (h.end === 'R' ? -dx : dx), .15, g.L - .3)); }
+    else if (drag === 'dep2') sp.hol.depth2 = snap(clamp(D.depth2 + dx, SL + .1, g.L - g.seam - .15));
+    else {
+      const k = drag;
+      P[k][1] = snap(clamp(D.pt[1] + dr, .06, S.swing / 2));
+      if (k > 0) { const hi = k < P.length - 1 ? P[k+1][0] - .1 : Math.max(S.centers, 40); P[k][0] = snap(clamp(D.pt[0] + dx, P[k-1][0] + .1, hi)); }
+    }
+  }
+  render();
+});
+const endDrag = () => { if (drag !== null) { drag = null; dragAt = null; render(); } };
+svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+
+const toneOf = (w, f) => { const c = window.THREE ? new THREE.Color(w.light) : null; if (!c) return w.light;
+  const h = {}; c.getHSL(h); c.setHSL(h.h + (0.08-h.h)*f.w*.25, Math.min(1,h.s*f.s), Math.min(.95,h.l*f.b)); return '#' + c.getHexString(); };
+
+function drawBowl(g, w, f){
+  const B = S.b, vb = VB(g); vbNow = vb; svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  const ink = getComputedStyle(document.body).color;
+  const sect = finished(g, S.tenon || B.foot);
+  const pathOf = sgn => 'M' + sect.map(p => `${(sgn*p[0]).toFixed(3)} ${(-p[1]).toFixed(3)}`).join('L') + 'Z';
+  const tone = toneOf(w, f), darkLine = w.dark;
+  const W = -vb.x, sw = S.swing/2;
+  let grid = '';
+  for (let i = Math.ceil(vb.x); i <= W; i++) grid += `<line x1="${i}" y1="${vb.y}" x2="${i}" y2=".05" stroke="currentColor" stroke-opacity="${i===0?.35:.1}" stroke-width="${i===0?.03:.02}" ${i===0?'stroke-dasharray=".25 .15"':''}/>`;
+  for (let j = 0; j <= 7; j++) grid += `<line x1="${vb.x}" y1="${-j}" x2="${W}" y2="${-j}" stroke="currentColor" stroke-opacity=".1" stroke-width=".02"/>`;
+  let labels = '';
+  for (let i = 2; i <= Math.floor(W); i += 2) labels += `<text x="${i}" y=".62" font-size=".42" text-anchor="middle" fill="currentColor" fill-opacity=".6">${i}</text>`;
+  const b = blankDims(g);
+  const pat = B.grain === 'end'
+    ? `<pattern id="gp" width=".22" height="1" patternUnits="userSpaceOnUse"><line x1=".11" y1="0" x2=".11" y2="1" stroke="${darkLine}" stroke-opacity=".45" stroke-width=".035"/></pattern>`
+    : `<pattern id="gp" width="1" height=".22" patternUnits="userSpaceOnUse"><line x1="0" y1=".11" x2="1" y2=".11" stroke="${darkLine}" stroke-opacity=".45" stroke-width=".035"/></pattern>`;
+  const hs = handlesB().map(h => {
+    const on = drag === h.k, sq = h.k === 't', rr = on ? .3 : .22;
+    const sh = sq ? `<rect x="${h.x - rr}" y="${h.y - rr}" width="${rr*2}" height="${rr*2}" rx=".05"/>` : `<circle cx="${h.x}" cy="${h.y}" r="${rr}"/>`;
+    return `<g fill="${on ? '#e8590c' : 'var(--panel)'}" stroke="#e8590c" stroke-width=".07">${sh}</g>`;
+  }).join('');
+  svg.innerHTML = `<defs>${pat}</defs><g style="color:${ink}">${grid}${labels}
+  <rect x="${-b.d/2}" y="${-(b.t - .25)}" width="${b.d}" height="${b.t}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width=".03" stroke-dasharray=".2 .12"/>
+  ${sw < W ? `<line x1="${sw}" y1="${vb.y}" x2="${sw}" y2=".05" stroke="#e8590c" stroke-opacity=".7" stroke-width=".04" stroke-dasharray=".3 .15"/><line x1="${-sw}" y1="${vb.y}" x2="${-sw}" y2=".05" stroke="#e8590c" stroke-opacity=".7" stroke-width=".04" stroke-dasharray=".3 .15"/>` : ''}
+  <path d="${pathOf(1)}" fill="${tone}"/><path d="${pathOf(-1)}" fill="${tone}"/>
+  <path d="${pathOf(1)}" fill="url(#gp)"/><path d="${pathOf(-1)}" fill="url(#gp)"/>
+  <path d="${pathOf(1)}" fill="none" stroke="currentColor" stroke-width=".04" stroke-linejoin="round"/><path d="${pathOf(-1)}" fill="none" stroke="currentColor" stroke-width=".04" stroke-linejoin="round"/>
+  ${hs}</g>`;
+}
+
+function drawSpin(g, w, f){
+  const sp = S.s, vb = VB(g); vbNow = vb; svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  const ink = getComputedStyle(document.body).color, k = pxUnit(), sw = Math.max(.012, 1.3 * k);
+  const tone = toneOf(w, f), H = -vb.y, x1 = vb.x + vb.w;
+  let grid = '';
+  for (let i = Math.ceil(vb.x); i <= x1; i++) grid += `<line x1="${i}" y1="${-H}" x2="${i}" y2="${H}" stroke="currentColor" stroke-opacity=".1" stroke-width="${sw}"/>`;
+  for (let j = -Math.floor(H); j <= H; j++) grid += `<line x1="${vb.x}" y1="${j}" x2="${x1}" y2="${j}" stroke="currentColor" stroke-opacity="${j===0?.35:.1}" stroke-width="${sw}" ${j===0?`stroke-dasharray="${8*k} ${5*k}"`:''}/>`;
+  let labels = ''; const stepL = vb.w > 9 ? 2 : 1;
+  for (let i = 0; i <= Math.min(g.L, x1); i += stepL) if (i >= vb.x) labels += `<text x="${i}" y="${H + .42}" font-size="${Math.max(.3, 11*k)}" text-anchor="middle" fill="currentColor" fill-opacity=".6">${i}</text>`;
+  const half = (L, s) => 'M' + L.map(p => `${p[1].toFixed(3)} ${(s*p[0]).toFixed(3)}`).join('L') + 'Z';
+  let body = '';
+  g.parts.forEach(p => {
+    [-1,1].forEach(s => { const d = half(p.loop, s); body += `<path d="${d}" fill="${tone}"/><path d="${d}" fill="url(#gp)"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="${1.6*k}" stroke-linejoin="round"/>`; });
+  });
+  if (g.rb) g.parts.forEach(p => { body += `<rect x="${p.a}" y="${-g.rb}" width="${p.b - p.a}" height="${2*g.rb}" fill="#c9a043" fill-opacity=".55"/>`; });
+  const sideH = g.side / 2, tl = g.held === 'chuck' ? sp.tl : 0;
+  const bx0 = g.held === 'chuck' ? -tl - .25 : -.5, bx1 = g.L + .5;
+  let extra = `<rect x="${bx0}" y="${-sideH}" width="${bx1 - bx0}" height="${2*sideH}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="${sw}" stroke-dasharray="${6*k} ${4*k}"/>`;
+  if (tl) extra += `<rect x="${-tl}" y="${-g.tr}" width="${tl}" height="${2*g.tr}" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".45" stroke-width="${sw}" stroke-dasharray="${4*k} ${3*k}"/>`;
+  if (g.seam !== undefined) extra += `<line x1="${g.seam}" y1="${-(g.Rmax + .3)}" x2="${g.seam}" y2="${g.Rmax + .15}" stroke="#e8590c" stroke-width="${1.5*k}" stroke-dasharray="${5*k} ${3*k}"/>`;
+  const sel = S.sel;
+  const hs = handlesS(g).map(h => {
+    const on = drag === h.k || h.k === sel, isPt = typeof h.k === 'number', corner = isPt && sp.pts[h.k][2];
+    const rr = (on ? 9 : 7) * k;
+    let sh;
+    if (h.k === 'dep' || h.k === 'dep2') sh = `<path d="M${h.x} ${h.y - rr*1.2}L${h.x + rr} ${h.y}L${h.x} ${h.y + rr*1.2}L${h.x - rr} ${h.y}Z"/>`;
+    else if (corner) sh = `<rect x="${h.x - rr*.9}" y="${h.y - rr*.9}" width="${rr*1.8}" height="${rr*1.8}" rx="${rr*.2}"/>`;
+    else sh = `<circle cx="${h.x}" cy="${h.y}" r="${rr}"/>`;
+    return `<g fill="${on ? '#e8590c' : 'var(--panel)'}" stroke="#e8590c" stroke-width="${2*k}">${sh}</g>`;
+  }).join('');
+  const pat = `<pattern id="gp" width="1" height=".16" patternUnits="userSpaceOnUse"><line x1="0" y1=".08" x2="1" y2=".08" stroke="${w.dark}" stroke-opacity=".4" stroke-width=".025"/></pattern>`;
+  svg.innerHTML = `<defs>${pat}</defs><g style="color:${ink}">${grid}${labels}${extra}${body}${hs}</g>`;
+}
+
+/* ---------- readouts and notes ---------- */
+function notesB(g){
+  const B = S.b, out = [], dia = g.maxR*2, thin = Math.min(B.tRim, B.tBase), thick = Math.max(B.tRim, B.tBase);
+  if (dia > S.swing - .5) out.push(['bad', `This bowl is ${inch(dia)} across and the lathe swings ${inch(S.swing)}. It won't clear the bed, so shrink it or find a bigger lathe.`]);
+  if (g.rimIn[0] < .2) out.push(['bad', 'The opening has closed up. Thin the walls or open the rim.']);
+  if (thin < .125) out.push(['bad', 'Walls under 1/8\u2033: translucent lampshade territory. Thrilling, but one catch and it\u2019s confetti.']);
+  else if (thin < .1875) out.push(['warn', 'Walls under 3/16\u2033. Doable with a sharp gouge and a steady hand, so go slow and check often.']);
+  if (thick / thin > 1.6) out.push(['warn', 'The walls taper a lot from rim to base. Uneven thickness dries unevenly, which invites cracks and warping.']);
+  if (B.bot > 1.75 * thick) out.push(['warn', 'The bottom is a lot thicker than the walls, so it will dry slower and can crack. Bring it closer to wall thickness.']);
+  if (B.bot < .25) out.push(['warn', 'Thin bottom. Check depth as you hollow so you don\u2019t go through toward the chuck.']);
+  if (B.ten[0] > B.pts[0][0] + .02) out.push(['warn', 'The tenon is wider than the foot. Make the foot wider or the tenon smaller.']);
+  if (Math.abs(g.tr*2 - S.jaw) > .25) out.push(['info', `The tenon is ${inch(g.tr*2)} across and your jaws\u2019 sweet spot is ${inch(S.jaw)}. Size it closer to ${inch(S.jaw)} so the jaws grip it as a near-perfect circle.`]);
+  if (g.maxR > g.rim[0] + .15) out.push(['info', 'Undercut rim: the shoulder hangs over the inside, so you\u2019ll want a bent or hollowing tool to reach under it.']);
+  if (B.foot) out.push(['info', 'Keeping the tenon as the foot: give its edge a small bevel or bead so it looks on purpose, and undercut its bottom a touch so it sits on a ring and doesn\u2019t rock. No jam chuck needed.']);
+  else if (B.pts[0][0]*2 < dia/3) out.push(['info', 'The foot is under a third of the diameter, so it may rock a little. Totally fine if you want that calabash look.']);
+  if (!out.some(o => o[0] === 'bad' || o[0] === 'warn')) out.unshift(['ok', 'Walls look even and turnable. Nice.']);
+  out.push(['info', `Turning it green? Rough it out with walls about ${inch(dia/10)} (around 10% of the diameter), let it dry, then finish turn.`]);
+  return out;
+}
+function notesS(g){
+  const sp = S.s, h = sp.hol, out = [], dia = g.Rmax*2, thin = g.Rmin*2;
+  if (dia > S.swing - .5) out.push(['bad', `It's ${inch(dia)} at the widest and the lathe swings ${inch(S.swing)}. Shrink it or find a bigger lathe.`]);
+  if (g.blankLen > S.centers) out.push(['bad', `The blank needs about ${inch(g.blankLen, 8)} between centers and your lathe has ${inch(S.centers, 8)}. Shorten it, or turn it in two pieces joined with a tenon.`]);
+  const ratio = g.L / Math.max(.05, thin);
+  if (ratio > 16) out.push(['warn', `Long and skinny: about ${Math.round(ratio)} times longer than its thinnest spot. Expect whip and chatter. Support it with your fingers behind the work or a steady rest, take light cuts with a sharp skew, and finish the tailstock end first.`]);
+  else if (ratio > 10) out.push(['info', `Fairly slender (${Math.round(ratio)} to 1). Light cuts, and work from the tailstock end back toward the drive so it stays stiff as long as possible.`]);
+  if (thin < .25) out.push(['warn', `The thinnest spot is ${inch(thin)}. That can snap with a catch; finish the area near it last and go gently.`]);
+  if (h.type === 'cup') {
+    if (h.wall < .125) out.push(['warn', 'Cup walls under 1/8\u2033 in end grain. Lovely if you can, but light cuts and check often.']);
+    out.push(['info', 'End grain hollows cleanest from the center outward. A spindle gouge on its side or a small round scraper both work.']);
+    if (g.held !== 'chuck') out.push(['info', 'Hollowing needs the piece in the chuck with the tailstock out of the way. Turn the outside between centers, then move it to the chuck for the cup.']);
+  }
+  if (h.type === 'hole' || h.type === 'bore') {
+    if (g.wallMin < .0625) out.push(['bad', `The hole breaks out or nearly does: only ${inch(Math.max(0, g.wallMin), 32)} of wood around it at the thinnest. Make it fatter there or use a smaller bit.`]);
+    else if (g.wallMin < .125) out.push(['warn', `Thin wall around the hole: ${inch(g.wallMin, 32)} at the thinnest. Drill before you shape so the bit can't wander out the side.`]);
+  }
+  if (h.type === 'bore') out.push(['info', `Bore: ${inch(h.dia, 64)} (${mm(h.dia)}). Check your kit's bit size; slimline tubes take a 7 mm bit.`]);
+  if (h.type === 'box') {
+    if (g.rc < .2) out.push(['bad', 'There\u2019s almost no room inside. Make the box wider at the seam or the walls thinner.']);
+    if (g.spigotWall < .09) out.push(['warn', `The spigot wall is ${inch(g.spigotWall, 32)}. Thicker walls give a sturdier lid fit.`]);
+    out.push(['info', `Fit the lid snug, then ease it a hair: you want it to slide on with a little suction. Seasonal humidity loosens or tightens a perfect fit, and dry wood moves least.`]);
+  }
+  if (g.held === 'chuck') {
+    if (Math.abs(g.tr*2 - S.jaw) > .25) out.push(['info', `The blank is only ${inch(g.side)} square, so the tenon can only be ${inch(g.tr*2)} across. That\u2019s under your jaws\u2019 ${inch(S.jaw)} sweet spot; grip it gently or use smaller jaws.`]);
+    if (g.L > 5 * g.side) out.push(['info', 'Long piece in the chuck: bring the tailstock up for support until you need to reach the end.']);
+  }
+  if (!out.some(o => o[0] === 'bad' || o[0] === 'warn')) out.unshift(['ok', 'Looks turnable. Nice.']);
+  out.push(['info', 'Dry wood is best for spindles, boxes and pens. Green wood goes oval and lids stop fitting.']);
+  return out;
+}
+
+function stepsB(g){
+  const B = S.b, b = blankDims(g), sp = speeds(b.d, g.maxR*2);
+  const st = [
+   {t:'1. Mount the blank', shape:'blank', hold:'plate', x:() => `Mount the rim side on a faceplate or screw chuck and true the blank round. This bowl needs about ${inch(b.d)} across and ${inch(b.t)} thick. Start around ${sp[0]} RPM. ` + (B.grain === 'end' ? 'End grain: the fibers run along the lathe axis, like a short log.' : 'Face grain: the fibers run across the blank, like a slice off a plank.')},
+   {t:'2. Shape the outside and tenon', shape:'outside', hold:'plate', x:() => (B.grain === 'end' ? 'On end grain it works like spindle turning: cut downhill, from the widest point toward the smaller diameters.' : 'Cut from the foot toward the rim, which is downhill with the grain.') + ` Leave a tenon about ${inch(g.tr*2)} across and ${inch(g.ht)} long, sized to your chuck jaws.` + (B.foot ? ' This tenon stays as the foot, so make it neat.' : '')},
+   {t:'3. Reverse and hollow', shape:'full', hold:'chuck', x:() => 'Grip the tenon in the chuck. ' + (B.grain === 'end' ? 'On end grain, hollow from the center outward, the cleaner direction.' : 'On face grain, hollow from the rim toward the center so you cut with the fibers.') + ` Aim for walls of ${inch(B.tRim)} to ${inch(B.tBase)} and a bottom of ${inch(B.bot)}.` + (g.maxR > g.rim[0] + .15 ? ' That undercut rim wants a hollowing tool.' : '')},
+   {t:'4. Sand and finish', shape:'full', hold:'chuck', fin:1, x:(w,f) => `Slow the lathe and sand up through the grits, then finish. ${f.name}: ${f.note}` + (w.oily && f.id !== 'raw' && f.id !== 'wax' ? ` With ${w.name.toLowerCase()}, wipe it with acetone or naphtha first so the finish can cure.` : '')}
+  ];
+  if (B.foot) st.push({t:'5. Off the chuck, foot and all', shape:'full', hold:'none', fin:1, tenon:1, x:() => `Loosen the jaws and it\u2019s done: the tenon stays as the foot. Ease its sharp edge, undercut the bottom slightly so it sits flat on a ring, and sign it.`});
+  else st.push(
+   {t:'5. Reverse onto a jam chuck', shape:'full', hold:'jam', fin:1, x:() => `Turn a scrap block in the chuck with a shallow recess about ${inch(g.rim[0]*2)} across, tapered a touch so the rim presses in snug, like a jar lid. Overshot it? A layer of paper towel saves the fit. Bring the tailstock's cup or live center into the foot's center mark, then take light cuts at low speed to remove the tenon and shape the foot. Leave a small nub under the center.`},
+   {t:'6. Off the lathe', shape:'full', hold:'none', fin:1, tenon:0, x:() => 'Pop it off the jam chuck, carve or sand away the nub, and sign the bottom. Done!'});
+  return st;
+}
+function stepsS(g){
+  const sp = S.s, h = sp.hol, sq = inch(g.side), ln = inch(g.blankLen, 8), [r1, r2] = speeds(g.side * Math.SQRT2, g.Rmax * 2);
+  const hold = g.held, list = [];
+  const add = (t, shape, hd, x, more = {}) => list.push({t:(list.length + 1) + '. ' + t, shape, hold:hd, x, ...more});
+  if (h.type === 'box') {
+    add('Round it and cut tenons', 'round', 'chuck', () => `Cut a blank about ${sq} square and ${ln} long. Rough it round between centers at about ${r1} RPM, cut a tenon about ${inch(g.tr*2)} across on each end, then grip one end in the chuck.`);
+    add('Part off the lid', 'outside', 'chuck', () => `Rough the outside to shape and mark the seam ${inch(g.seam)} from the left. Part off about ${inch(SL)} to the right of it; that extra becomes the spigot. Keep the pieces together so the grain lines up later.`, {open:1});
+    add('Hollow the lid', 'full', 'chuck', () => `Grip the lid by its tenon. Cut a square-walled recess ${inch(g.rs*2)} across and ${inch(SL)} deep, then hollow on to ${inch(g.d2)} deep. End grain hollows cleanest from the center out.`, {open:1});
+    add('Hollow the base and fit the spigot', 'full', 'chuck', () => `Back to the base. Hollow it ${inch(g.d1)} deep with walls about ${inch(h.wall)}, then sneak up on the spigot at ${inch(g.rs*2)} across. Test often: the lid should slide on with a little suction. Too loose? A paper towel shim saves it.`, {open:1});
+    add('Shape and finish with the lid on', 'full', 'chuck', () => `Press the lid on, bring up the tailstock, and shape the top and sides as one piece so the seam disappears. Sand and finish at about ${r2} RPM.`, {fin:1, tail:1});
+    add('Part off and finish the bottom', 'full', 'none', () => 'Part the base off, then reverse it onto a jam chuck (same trick as bowls) to clean up the bottom. Sign it.', {fin:1});
+    return list;
+  }
+  if (h.type === 'bore' && hold === 'mandrel') {
+    const lens = g.parts.map(p => inch(p.b - p.a + .0625));
+    add('Cut and drill the blanks', 'blank', 'none', () => `Cut ${g.parts.length > 1 ? 'two pieces about ' + sq + ' square, ' + lens.join(' and ') + ' long' : 'a piece about ' + sq + ' square and ' + lens[0] + ' long'}, a hair longer than the tubes. Drill each through with a ${mm(h.dia)} (${inch(h.dia, 64)}) bit, held dead straight in a pen vise or a drill press jig.`);
+    add('Glue the tubes and square the ends', 'round', 'none', () => 'Scuff the brass tubes, glue them in with CA or epoxy, and let it cure. Then trim each end flush to the brass with a barrel trimmer so the parts meet cleanly.');
+    add('Mount on the mandrel', 'round', 'mandrel', () => `Slide the barrels on the mandrel with the bushings at each end, snug the nut by hand, and bring the live center up. Start around ${r1} RPM.`);
+    add('Turn down to the bushings', 'outside', 'mandrel', () => `Roughing gouge, then a skew, down to the bushings. The ends must match the bushings exactly; the middle can swell to ${inch(g.Rmax*2)}.`);
+    add('Sand and finish', 'full', 'mandrel', (w,f) => `Sand up to 600 or beyond and finish while it spins. CA builds a tough gloss that pens love; friction polish is quicker. ${f.name} shown.`, {fin:1});
+    add('Press it together', 'full', 'none', () => 'Off the mandrel, press the parts in the order your kit shows, with a pen press or a vise with soft jaws. Done!', {fin:1});
+    return list;
+  }
+  add('Mount the blank', 'blank', hold, () => `Cut a blank about ${sq} square and ${ln} long. Mark both ends with diagonals to find the centers. ` + (hold === 'chuck'
+      ? `Rough it round between centers, cut a tenon about ${inch(g.tr*2)} across and ${inch(sp.tl)} long on the left end, then grip that in the chuck and bring the tailstock up for support.`
+      : `Tap the spur drive into the left end, bring the live center up snug, and start around ${r1} RPM.`));
+  add('Rough it round', 'round', hold, () => `Roughing gouge, light cuts, until it's a cylinder about ${inch(g.Rmax*2)} across. Once it runs smooth you can speed up toward ${r2} RPM.`, {tail:1});
+  add('Mark and size it', 'outside', hold, () => 'With the lathe spinning, pencil the marks from the sizing list. At each one, part down with a parting tool in one hand and calipers set to the size in the other; stop when the calipers drop over.', {tail:1});
+  add('Shape the details', 'outside', hold, () => 'A spindle gouge rolls the beads and coves, always cutting downhill from big diameters to small. A skew planes the long smooth runs. ' + (g.L / Math.max(.05, g.Rmin*2) > 10 ? 'It\u2019s slender, so finish the tailstock end first and support the work from behind with your fingers.' : 'Work from the tailstock end back toward the drive.'), {tail:1});
+  if (h.type === 'cup') add('Hollow the cup', 'full', 'chuck', () => (h.end === 'L' ? 'Turn it around so the cup end faces the tailstock, gripped by the other end in the chuck. ' : hold === 'chuck' ? '' : 'Move it to the chuck, gripped by the left end. ') + `Pull the tailstock away and hollow from the center outward to ${inch(g.depth)} deep, walls about ${inch(h.wall)}. Making a scoop? Once it\u2019s off the lathe, bandsaw or sand away part of the cup\u2019s rim to open the front.`);
+  if (h.type === 'hole') add('Drill the hole', 'full', hold, () => (h.end === 'L' ? 'Reverse it so the left end faces the tailstock. ' : '') + `Chuck a ${inch(h.dia, 32)} bit in a Jacobs chuck in the tailstock, flag it with tape at ${inch(g.depth)} deep, and drill at a slow speed, backing out often to clear chips. Drilling before final shaping keeps the hole centered.`);
+  if (h.type === 'bore') add('Drill it through', 'full', hold, () => `Drill through with a ${inch(h.dia, 64)} (${mm(h.dia)}) bit from the tailstock. If it\u2019s long, go halfway from each end.`);
+  add('Sand and finish', 'full', h.type === 'cup' ? 'chuck' : hold, (w,f) => `Slow down, sand through the grits with the lathe running, then stop it and sand with the grain to erase the rings. ${f.name}: ${f.note}`, {fin:1, tail: h.type !== 'cup'});
+  add('Part it off', 'full', 'none', () => hold === 'centers' ? 'Part down at each end, leaving a small neck, and cut the last bit with a saw. Sand the ends smooth by hand.' : 'Part it off at the headstock end, catching it with your other hand, then sand the end smooth.', {fin:1});
+  return list;
+}
+
+let SHEET = null;
+function render(){
+  const isB = S.mode === 'bowl';
+  const w = WOODS.find(v => v.id === S.wood) || WOODS[0];
+  const fSel = FIN.find(v => v.id === S.finish) || FIN[0];
+  let g, steps;
+  if (isB) { g = build(S.b); steps = stepsB(g); }
+  else { if (S.sel >= S.s.pts.length) S.sel = S.s.pts.length - 1; g = spBuild(S.s); steps = stepsS(g); }
+  gNow = g;
+  if (S.step > steps.length) S.step = steps.length;
+  const walking = S.step > 0, st = walking ? steps[S.step - 1] : null;
+  const fShown = walking && !st.fin ? FIN[0] : fSel;
+
+  // the 3D view
+  let view;
+  if (isB) view = st ? {shape:st.shape, hold:st.hold, fin:st.fin, tenon: st.tenon === undefined ? true : (st.tenon || S.b.foot)} : {shape:'full', hold: S.lathe ? 'chuck' : 'none', fin:1, tenon: S.tenon || S.lathe || S.b.foot};
+  else view = st ? {shape:st.shape, hold:st.hold, fin:st.fin, open:st.open, tail:st.tail} : {shape:'full', hold: S.lathe ? g.held : 'none', fin:1, open:S.lid, tail:1};
+  if (R3) R3.update(g, S, view);
+  (isB ? drawBowl : drawSpin)(g, w, fShown);
+
+  // mode bits
+  $('mBowl').setAttribute('aria-pressed', isB); $('mSp').setAttribute('aria-pressed', !isB);
+  $('lede').textContent = isB ? 'Drag the profile, pick a wood, spin it on the lathe.' : 'Scoops, handles, boxes, pens or your own idea: drag the profile, hollow it, spin it.';
+  $('bowlCtl').hidden = !isB; $('spCtl').hidden = isB; $('hollowCard').hidden = isB; $('sizeCard').hidden = isB;
+  $('profHint').textContent = isB ? 'Drag the dots: foot, curve, rim and the square tenon handle. Grid lines are 1 inch.'
+    : 'Drag the dots to shape it (they move about a third as far as your finger, for fine control); square dots are sharp corners. Diamonds on the center line set hollow depths, the dashed orange line is the seam. Tap a dot to pick it and fine-tune it below. Grid lines are 1 inch.';
+
+  const pre = isB ? PRE_B : PRE_S, cur = isB ? S.b.preset : S.s.preset;
+  $('presets').innerHTML = Object.entries(pre).map(([k,p]) => `<button class="chip" data-p="${k}" aria-pressed="${cur === k}">${p.name}</button>`).join('');
+
+  if (isB) {
+    const B = S.b, dia = g.maxR*2, b = blankDims(g), spd = speeds(b.d, dia);
+    $('big').innerHTML = `<div>Diameter<strong>${inch(dia)}</strong></div><div>Height<strong>${inch(g.rimY - (B.foot ? 0 : g.ht))}</strong></div><div>Thinnest wall<strong>${inch(Math.min(B.tRim,B.tBase))}</strong></div>`;
+    const solid = revVol(finished(g, B.foot)), lb = solid / 1728 * w.lb;
+    const facts = [
+     ['Rim', inch(g.rim[0]*2)], ['Foot', inch((B.foot ? g.tr : B.pts[0][0])*2)],
+     ['Wall at rim', inch(B.tRim)], ['Wall at base', inch(B.tBase)],
+     ['Bottom', inch(B.bot)], ['Tenon', `${inch(g.tr*2)} \u00d7 ${inch(g.ht)}`],
+     ['Holds', amount(cavity(g))], ['Weighs', weight(lb)],
+     ['Blank you need', `${inch(b.d)} \u00d7 ${inch(b.t)} thick`], ['Speed', `${spd[0]} to ${spd[1]} RPM`],
+     ['Fits the lathe', dia <= S.swing - .5 ? 'Yes' : 'No']
+    ];
+    const nts = notesB(g); SHEET = {g, steps, facts, notes:nts, w, f:fSel};
+    $('facts').innerHTML = facts.map(x => `<span>${x[0]}</span><b>${x[1]}</b>`).join('');
+    $('warns').innerHTML = nts.map(n => `<li class="${n[0]}">${esc(n[1])}</li>`).join('');
+    [['tRim','oRim'],['tBase','oBase'],['bot','oBot']].forEach(([i,o]) => { if (document.activeElement !== $(i)) $(i).value = B[i]; $(o).textContent = inch(B[i]); });
+    $('footBtn').setAttribute('aria-pressed', !!B.foot);
+  } else {
+    const sp = S.s, h = sp.hol, spd = speeds(g.side * Math.SQRT2, g.Rmax*2);
+    const vol = g.parts.reduce((a,p) => a + p.vol, 0) + (g.held === 'chuck' ? 0 : 0), cav = g.parts.reduce((a,p) => a + p.cav, 0);
+    $('big').innerHTML = `<div>Length<strong>${inch(g.L)}</strong></div><div>Widest<strong>${inch(g.Rmax*2)}</strong></div><div>Thinnest<strong>${inch(g.Rmin*2)}</strong></div>`;
+    const facts = [['Blank you need', `${inch(g.side)} square \u00d7 ${inch(g.blankLen, 8)}`], ['Weighs', weight(vol / 1728 * w.lb)]];
+    if (h.type === 'cup' || h.type === 'box') facts.push(['Holds', amount(cav)]);
+    if (h.type === 'hole') facts.push(['Hole', `${inch(h.dia, 32)} \u00d7 ${inch(g.depth)} deep`]);
+    if (h.type === 'bore') facts.push(['Bore', `${inch(h.dia, 64)} (${mm(h.dia)})`]);
+    if (h.type === 'box') facts.push(['Seam', `${inch(g.seam)} from the left`], ['Spigot', `${inch(g.rs*2)} \u00d7 ${inch(SL)}`]);
+    if (g.held === 'chuck') facts.push(['Chuck tenon', `${inch(g.tr*2)} \u00d7 ${inch(sp.tl)}`]);
+    facts.push(['Speed', `${spd[0]} to ${spd[1]} RPM`], ['Fits the lathe', g.Rmax*2 <= S.swing - .5 && g.blankLen <= S.centers ? 'Yes' : 'No']);
+    const nts = notesS(g); SHEET = {g, steps, facts, notes:nts, w, f:fSel};
+    $('facts').innerHTML = facts.map(x => `<span>${x[0]}</span><b>${x[1]}</b>`).join('');
+    $('warns').innerHTML = nts.map(n => `<li class="${n[0]}">${esc(n[1])}</li>`).join('');
+    // point editor
+    const P = sp.pts, p = P[S.sel];
+    $('pName').textContent = `Point ${S.sel + 1} of ${P.length}`;
+    $('pPrev').disabled = S.sel === 0; $('pNext').disabled = S.sel === P.length - 1;
+    $('pDel').disabled = P.length <= 3 || S.sel === 0 || S.sel === P.length - 1;
+    $('pCorner').setAttribute('aria-pressed', !!p[2]); $('pCorner').disabled = S.sel === 0 || S.sel === P.length - 1;
+    $('zoomBtn').setAttribute('aria-pressed', !!S.zoom);
+    if (document.activeElement !== $('pX')) $('pX').value = +p[0].toFixed(4);
+    $('pX').disabled = S.sel === 0;
+    if (document.activeElement !== $('pD')) $('pD').value = +(p[1]*2).toFixed(4);
+    if (document.activeElement !== $('len')) $('len').value = +g.L.toFixed(4);
+    // hollow card
+    $('holTypes').innerHTML = HOL.map(v => `<button class="chip" data-h="${v.id}" aria-pressed="${h.type === v.id}">${v.name}</button>`).join('');
+    $('holNote').textContent = (HOL.find(v => v.id === h.type) || HOL[0]).note;
+    const endable = h.type === 'cup' || h.type === 'hole';
+    $('holEnd').hidden = !endable;
+    $('holEnd').innerHTML = [['L','Left end'],['R','Right end']].map(([k,n]) => `<button class="chip" data-e="${k}" aria-pressed="${h.end === k}">${n}</button>`).join('');
+    $('splitRow').hidden = h.type !== 'bore'; $('splitBtn').setAttribute('aria-pressed', !!sp.split);
+    const seamOn = g.seam !== undefined;
+    $('slSeam').hidden = !seamOn; $('slDepth').hidden = !(endable || h.type === 'box'); $('slDepth2').hidden = h.type !== 'box';
+    $('slWall').hidden = !(h.type === 'cup' || h.type === 'box'); $('slDia').hidden = !(h.type === 'hole' || h.type === 'bore');
+    $('hDepth').previousElementSibling.textContent = h.type === 'box' ? 'Base depth' : 'Depth';
+    const setR = (id, o, val, max, txt) => { const el = $(id); el.max = max; if (document.activeElement !== el) el.value = val; $(o).textContent = txt; };
+    if (seamOn) setR('hSeam', 'oSeam', g.seam, Math.max(1, g.L - .5), inch(g.seam));
+    setR('hDepth', 'oDepth', h.type === 'box' ? g.d1 : (g.depth || h.depth), Math.max(.5, h.type === 'box' ? g.seam + SL - .2 : g.L - .3), inch(h.type === 'box' ? g.d1 : (g.depth || h.depth)));
+    if (h.type === 'box') setR('hDepth2', 'oDepth2', g.d2, Math.max(.6, g.L - g.seam - .15), inch(g.d2));
+    setR('hWall', 'oWall', h.wall, .75, inch(h.wall, 32));
+    setR('hDia', 'oDia', h.dia, 2, inch(h.dia, 64));
+    const holdOpts = HOLDS.filter(v => v.id !== 'mandrel' || h.type === 'bore');
+    $('holds').innerHTML = holdOpts.map(v => `<button class="chip" data-hold="${v.id}" aria-pressed="${g.held === v.id}">${v.name}</button>`).join('');
+    $('slTen').hidden = g.held !== 'chuck'; setR('tLen', 'oTen', sp.tl, 1.5, inch(sp.tl));
+    // sizing cuts
+    const rows = P.map(q => ({x:q[0], d:q[1]*2, c:q[2]}));
+    $('sizes').innerHTML = rows.map(r => `<li class="${r.c ? 'sharp' : ''}"><span>at ${inch(r.x)}</span><i style="width:${(r.d / (g.Rmax*2) * 100).toFixed(1)}%"></i><b>${inch(r.d)}</b></li>`).join('');
+    $('copyTxt').value = [`${PRE_S[sp.preset] ? PRE_S[sp.preset].name : 'Spindle'}, ${inch(g.L)} long, blank ${inch(g.side)} square x ${inch(g.blankLen, 8)}`,
+      ...rows.map(r => `At ${inch(r.x)} from the left: ${inch(r.d)}${r.c ? ' (sharp corner)' : ''}`),
+      ...(h.type === 'cup' || h.type === 'hole' ? [`Hollow the ${h.end === 'R' ? 'right' : 'left'} end ${inch(g.depth)} deep`] : []),
+      ...(h.type === 'box' ? [`Seam at ${inch(g.seam)}, spigot ${inch(g.rs*2)} x ${inch(SL)}, base ${inch(g.d1)} deep, lid ${inch(g.d2)} deep`] : [])].join('\n').replace(/\u2033/g, '"');
+  }
+
+  $('woods').innerHTML = WOODS.map(v => `<button class="wood" data-w="${v.id}" aria-pressed="${S.wood === v.id}"><i style="background:repeating-linear-gradient(${isB && S.b.grain === 'end' ? 90 : 4}deg,${v.light} 0 5px,${v.dark} 7px,${v.light} 10px,${v.light} 13px)"></i><span>${v.name}${v.fav ? '<small>Favorite</small>' : ''}</span></button>`).join('');
+  const GR = isB ? GRAIN_B : GRAIN_S, gCur = isB ? S.b.grain : S.s.grain;
+  $('grains').innerHTML = GR.map(v => `<button class="chip" data-g="${v.id}" aria-pressed="${gCur === v.id}">${v.name}</button>`).join('');
+  $('grainNote').textContent = (GR.find(v => v.id === gCur) || GR[0]).note + (w.sapOn ? (S.sap ? ' Sapwood shown: the pale outer layer of the tree, nearest the bark.' : '') : '');
+  $('sapBtn').hidden = !w.sapOn; $('sapBtn').setAttribute('aria-pressed', !!S.sap);
+  $('finishes').innerHTML = FIN.map(v => `<button class="chip" data-f="${v.id}" aria-pressed="${S.finish === v.id}">${v.name}</button>`).join('');
+  let fn = fSel.note;
+  if (w.oily && (fSel.id === 'oil' || fSel.id === 'lacquer')) fn += ` ${w.name}\u2019s oils can stall this one, so wipe with acetone or naphtha first.`;
+  if (S.wood === 'ironwood' && fSel.id === 'oil') fn += ' Ironwood is so dense that oil barely soaks in; many turners just sand high and buff.';
+  if (S.wood === 'ash' && fSel.id === 'lacquer') fn += ' Fill ash\u2019s open pores first if you want a mirror surface.';
+  if (!isB && (S.s.preset === 'scoop' || S.s.preset === 'dipper') && fSel.id === 'lacquer') fn += ' For something that touches food, a food-safe oil or plain mineral oil and wax is the usual pick.';
+  $('finishNote').textContent = fn;
+  $('tip').innerHTML = `<h3>${w.name}</h3><p class="meta">${w.look} About ${w.lb} lb per cubic foot dry.</p>${w.tip.map(t => `<p>${t}</p>`).join('')}`;
+
+  if (document.activeElement !== $('swing')) $('swing').value = S.swing;
+  if (document.activeElement !== $('centers')) $('centers').value = S.centers;
+  if (document.activeElement !== $('jaw')) $('jaw').value = S.jaw;
+  $('lathe').setAttribute('aria-pressed', S.lathe); $('tenonBtn').setAttribute('aria-pressed', S.tenon); $('lidBtn').setAttribute('aria-pressed', S.lid);
+  $('undo').disabled = !undoStack.length;
+
+  $('capNav').hidden = !walking; $('walk').hidden = walking; $('lathe').hidden = walking;
+  $('tenonBtn').hidden = walking || !isB || S.b.foot; $('lidBtn').hidden = walking || isB || S.s.hol.type !== 'box';
+  if (walking) {
+    $('capTxt').innerHTML = `<b>${esc(st.t)}</b>${esc(st.x(w, fSel))}`;
+    $('prev').disabled = S.step === 1; $('next').disabled = S.step === steps.length;
+  } else {
+    const grainName = (GR.find(v => v.id === gCur) || GR[0]).name.toLowerCase();
+    $('capTxt').innerHTML = `<b>${esc(w.name)}, ${esc(grainName)}, ${esc(fSel.name.toLowerCase())}</b>Drag sideways to spin it, up or down to tilt, pinch or scroll to zoom.`;
+  }
+  renderDesigns();
+  const want = isB ? '#bowl' : '#spindle';
+  if (location.hash !== want) { try { history.replaceState(null, '', want); } catch (e) {} }
+  save();
+}
+
+/* ---------- saved designs ---------- */
+const DKEY = 'turning-studio-designs';
+const loadDesigns = () => { try { const a = JSON.parse(localStorage.getItem(DKEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+let pendingDel = -1, pendingT = 0;
+function renderDesigns(){
+  const D = loadDesigns();
+  $('dList').innerHTML = D.length ? D.map((d,i) => `<li><span>${esc(d.name)}<small>${d.state.mode === 'bowl' ? 'Bowl' : 'Spindle'}, ${esc(new Date(d.at).toLocaleDateString())}</small></span><button class="chip" data-load="${i}">Open</button><button class="chip" data-del="${i}">${pendingDel === i ? 'Sure?' : 'Delete'}</button></li>`).join('')
+    : '<li class="hint">Nothing saved yet.</li>';
+}
+
+/* ---------- events ---------- */
+const spDesign = () => { S.s.preset = ''; };
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const d = t.dataset;
+  if (d.p) { pushUndo(); S.step = 0;
+    if (S.mode === 'bowl') { const p = JSON.parse(JSON.stringify(PRE_B[d.p])); delete p.name; Object.assign(S.b, p, {preset:d.p}); }
+    else { S.s = spPreset(d.p); S.sel = Math.min(2, S.s.pts.length - 1); S.lid = false; S.zoom = false; }
+    render(); }
+  else if (d.w) { S.wood = d.w; render(); }
+  else if (d.g) { if (S.mode === 'bowl') S.b.grain = d.g; else S.s.grain = d.g; render(); }
+  else if (d.f) { S.finish = d.f; render(); }
+  else if (d.h) { pushUndo(); spDesign(); S.step = 0; const sp = S.s, h = sp.hol; h.type = d.h;
+    if (d.h === 'box') { sp.hold = 'chuck'; const L = sp.pts[sp.pts.length-1][0]; if (sp.seam < .75 || sp.seam > L - .75) sp.seam = L * .6; }
+    if (d.h === 'bore') { if (h.dia > 1) h.dia = .2756; }
+    if (d.h !== 'bore' && sp.hold === 'mandrel') sp.hold = 'centers';
+    if (d.h === 'cup') sp.hold = 'chuck';
+    render(); }
+  else if (d.e) { pushUndo(); spDesign(); S.s.hol.end = d.e; render(); }
+  else if (d.hold) { pushUndo(); S.s.hold = d.hold; S.step = 0; render(); }
+  else if (d.load) { const D = loadDesigns()[+d.load]; if (D) { pushUndo(); S = Object.assign(JSON.parse(JSON.stringify(DEF)), D.state, {step:0}); render(); } }
+  else if (d.del) { const i = +d.del;
+    if (pendingDel === i && Date.now() - pendingT < 4000) { const D = loadDesigns(); D.splice(i,1); try { localStorage.setItem(DKEY, JSON.stringify(D)); } catch (er) {} pendingDel = -1; }
+    else { pendingDel = i; pendingT = Date.now(); setTimeout(() => { if (pendingDel === i) { pendingDel = -1; renderDesigns(); } }, 4000); }
+    renderDesigns(); }
+});
+const setMode = m => { if (S.mode === m) return; S.mode = m; S.step = 0; S.lathe = false; render(); };
+$('mBowl').onclick = () => setMode('bowl');
+$('mSp').onclick = () => setMode('spindle');
+$('undo').onclick = () => { const s = undoStack.pop(); if (s) { const keep = {wood:S.wood, finish:S.finish, lathe:S.lathe, tenon:S.tenon, swing:S.swing, centers:S.centers, jaw:S.jaw}; S = Object.assign(JSON.parse(s), keep, {step:0}); render(); } };
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('undo').click(); } });
+$('lathe').onclick = () => { S.lathe = !S.lathe; render(); };
+$('tenonBtn').onclick = () => { S.tenon = !S.tenon; render(); };
+$('lidBtn').onclick = () => { S.lid = !S.lid; render(); };
+$('sapBtn').onclick = () => { S.sap = !S.sap; render(); };
+$('footBtn').onclick = () => { pushUndo(); S.b.foot = !S.b.foot; S.b.preset = ''; render(); };
+$('walk').onclick = () => { S.step = 1; render(); };
+$('prev').onclick = () => { S.step = Math.max(1, S.step - 1); render(); };
+$('next').onclick = () => { S.step = S.step + 1; render(); };
+$('done').onclick = () => { S.step = 0; render(); };
+['tRim','tBase','bot'].forEach(id => {
+  $(id).addEventListener('pointerdown', () => pushUndo());
+  $(id).addEventListener('keydown', () => pushUndo());
+  $(id).addEventListener('input', e => { S.b[id] = +e.target.value; S.b.preset = ''; render(); });
+});
+[['hSeam', v => S.s.seam = v], ['hDepth', v => S.s.hol.depth = v], ['hDepth2', v => S.s.hol.depth2 = v], ['hWall', v => S.s.hol.wall = v], ['hDia', v => S.s.hol.dia = v], ['tLen', v => S.s.tl = v]].forEach(([id, fn]) => {
+  $(id).addEventListener('pointerdown', () => pushUndo());
+  $(id).addEventListener('keydown', () => pushUndo());
+  $(id).addEventListener('input', e => { fn(+e.target.value); spDesign(); render(); });
+});
+[['swing', 6, 40], ['centers', 6, 80], ['jaw', .75, 6]].forEach(([id, lo, hi]) => $(id).addEventListener('change', e => { const v = +e.target.value; if (v >= lo && v <= hi) S[id] = v; render(); }));
+// spindle point editing
+$('pPrev').onclick = () => { S.sel = Math.max(0, S.sel - 1); render(); };
+$('pNext').onclick = () => { S.sel = Math.min(S.s.pts.length - 1, S.sel + 1); render(); };
+$('pCorner').onclick = () => { pushUndo(); spDesign(); const p = S.s.pts[S.sel]; p[2] = p[2] ? 0 : 1; render(); };
+$('zoomBtn').onclick = () => { S.zoom = !S.zoom; render(); };
+$('pAdd').onclick = () => { pushUndo(); spDesign();
+  const P = S.s.pts, prof = profile(S.s);
+  let k = S.sel < P.length - 1 ? S.sel : S.sel - 1;
+  if (P[k+1][0] - P[k][0] < .3) { let best = 0; for (let i = 0; i < P.length - 1; i++) if (P[i+1][0] - P[i][0] > best) { best = P[i+1][0] - P[i][0]; k = i; } }
+  const x = (P[k][0] + P[k+1][0]) / 2; P.splice(k + 1, 0, [Math.round(x*64)/64, Math.round(rAt(prof, x)*64)/64, 0]); S.sel = k + 1; render(); };
+$('pDel').onclick = () => { const P = S.s.pts; if (P.length <= 3 || S.sel === 0 || S.sel === P.length - 1) return; pushUndo(); spDesign(); P.splice(S.sel, 1); S.sel = Math.min(S.sel, P.length - 2); render(); };
+$('pX').addEventListener('change', e => { const P = S.s.pts, k = S.sel; if (k === 0) return render(); pushUndo(); spDesign();
+  const hi = k < P.length - 1 ? P[k+1][0] - .05 : 80; P[k][0] = clamp(+e.target.value || P[k][0], P[k-1][0] + .05, hi); render(); });
+$('pD').addEventListener('change', e => { const v = +e.target.value; if (!(v > 0)) return render(); pushUndo(); spDesign(); S.s.pts[S.sel][1] = clamp(v/2, .03, S.swing/2); render(); });
+$('len').addEventListener('change', e => { const v = +e.target.value, P = S.s.pts, L = P[P.length-1][0]; if (!(v >= .5 && v <= 80)) return render(); pushUndo(); spDesign();
+  const f = v / L; P.forEach(p => p[0] = Math.round(p[0]*f*256)/256); S.s.seam *= f; S.s.hol.depth = Math.min(S.s.hol.depth * f, v - .3); S.s.hol.depth2 *= f; render(); });
+$('copyBtn').onclick = async () => {
+  const txt = $('copyTxt').value;
+  try { await navigator.clipboard.writeText(txt); $('copyBtn').textContent = 'Copied'; setTimeout(() => $('copyBtn').textContent = 'Copy list', 1600); $('copyTxt').hidden = true; }
+  catch (er) { $('copyTxt').hidden = false; $('copyTxt').select(); $('copyBtn').textContent = 'Select and copy below'; }
+};
+$('dSave').onclick = () => {
+  const D = loadDesigns(), name = $('dName').value.trim() || (S.mode === 'bowl' ? (PRE_B[S.b.preset]?.name || 'My bowl') : (PRE_S[S.s.preset]?.name || 'My spindle'));
+  const state = JSON.parse(JSON.stringify(S)); state.step = 0;
+  D.unshift({name: name.slice(0, 40), at: Date.now(), state});
+  try { localStorage.setItem(DKEY, JSON.stringify(D.slice(0, 200))); $('dName').value = ''; $('dSave').textContent = 'Saved'; setTimeout(() => $('dSave').textContent = 'Save', 1500); }
+  catch (er) { $('dSave').textContent = 'Couldn\u2019t save'; }
+  renderDesigns();
+};
+$('dBackup').onclick = async () => {
+  const D = loadDesigns();
+  if (!D.length) { $('dMsg').textContent = 'Save a design first, then back it up.'; return; }
+  try { await saveFile('turning-studio-designs.json', JSON.stringify({app:'turning-studio', v:1, designs:D}, null, 1), 'application/json'); $('dMsg').textContent = `Backed up ${D.length} design${D.length > 1 ? 's' : ''}.`; }
+  catch (e) { $('dMsg').textContent = saveErr(e, 'backup'); }
+};
+$('dRestore').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const o = JSON.parse(await f.text()), list = Array.isArray(o) ? o : o.designs;
+    const ok = (Array.isArray(list) ? list : []).filter(d => d && typeof d.name === 'string' && adopt(d.state)).map(d => ({name: String(d.name).slice(0, 40), at: +d.at || Date.now(), state: adopt(d.state)}));
+    if (!ok.length) { $('dMsg').textContent = 'That file has no designs this studio can read.'; return; }
+    const D = loadDesigns(), seen = new Set(D.map(d => d.name + '|' + d.at)), add = ok.filter(d => !seen.has(d.name + '|' + d.at));
+    localStorage.setItem(DKEY, JSON.stringify([...add, ...D].slice(0, 200)));
+    $('dMsg').textContent = `Added ${add.length} design${add.length === 1 ? '' : 's'}.`; renderDesigns();
+  } catch (er) { $('dMsg').textContent = 'Couldn\u2019t read that file.'; }
+});
+$('dName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('dSave').click(); } });
+
+/* ---------- PDF export ---------- */
+const JSPDF_SRC = ['jspdf.umd.min.js'];
+function loadJsPDF(){
+  if (window.jspdf) return Promise.resolve(window.jspdf);
+  const tryOne = i => new Promise((res, rej) => {
+    const sc = document.createElement('script'); sc.src = JSPDF_SRC[i];
+    sc.onload = () => window.jspdf ? res(window.jspdf) : rej(new Error('no jspdf'));
+    sc.onerror = () => i + 1 < JSPDF_SRC.length ? tryOne(i + 1).then(res, rej) : rej(new Error('load failed'));
+    document.head.append(sc);
+  });
+  return tryOne(0);
+}
+const pt = s => String(s).replace(/\u2033/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u00d7/g, 'x').replace(/\u2026/g, '...').replace(/[^\x00-\xff]/g, '');
+function designName(){
+  const typed = $('dName').value.trim();
+  if (typed) return typed;
+  return S.mode === 'bowl' ? (PRE_B[S.b.preset]?.name || 'My bowl') : (PRE_S[S.s.preset]?.name || 'My spindle');
+}
+function buildPdf(J, snap){
+  const {g, steps, facts, notes, w, f} = SHEET, isB = S.mode === 'bowl';
+  const doc = new J.jsPDF({unit:'in', format:'letter'});
+  const M = .65, W = 8.5 - 2*M, ink = [31,21,14], soft = [106,86,70], acc = [194,74,6];
+  let y = M;
+  const page = (orient) => { doc.addPage('letter', orient || 'portrait'); y = M; };
+  const need = h => { if (y + h > 11 - M) page(); };
+  const head = (t, size = 15) => { need(.5); doc.setFont('helvetica', 'bold'); doc.setFontSize(size); doc.setTextColor(...ink); doc.text(pt(t), M, y + size/72); y += size/72 + .14; };
+  const para = (t, opt = {}) => { doc.setFont('helvetica', opt.bold ? 'bold' : 'normal'); doc.setFontSize(opt.size || 10.5); doc.setTextColor(...(opt.color || ink));
+    const lines = doc.splitTextToSize(pt(t), opt.width || W), lh = (opt.size || 10.5) / 72 * 1.35;
+    lines.forEach(l => { need(lh); doc.text(l, opt.x || M, y + lh * .8); y += lh; }); };
+  const name = designName(), kind = isB ? 'Bowl' : (PRE_S[S.s.preset]?.name || 'Spindle');
+  const GR = isB ? GRAIN_B : GRAIN_S, gr = (GR.find(v => v.id === (isB ? S.b.grain : S.s.grain)) || GR[0]).name;
+  // page 1: picture and numbers
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(24); doc.setTextColor(...ink); doc.text(pt(name), M, y + .3); y += .48;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(...soft);
+  doc.text(pt(`${kind}  |  ${w.name}, ${gr.toLowerCase()}, ${f.name.toLowerCase()}  |  ${new Date().toLocaleDateString()}`), M, y + .12); y += .32;
+  if (snap) { const ih = Math.min(4.2, W * snap.h / snap.w), iw = ih * snap.w / snap.h; doc.addImage(snap.url, 'JPEG', M + (W - iw)/2, y, iw, ih); y += ih + .3; }
+  head('The numbers', 14);
+  const colW = W / 2;
+  facts.forEach((fa, i) => { const cx = M + (i % 2) * colW; if (i % 2 === 0) need(.25);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...soft); doc.text(pt(fa[0]), cx, y + .14);
+    doc.setFont('helvetica', 'bold'); doc.setTextColor(...ink); doc.text(pt(fa[1]), cx + 1.45, y + .14);
+    if (i % 2 === 1 || i === facts.length - 1) y += .24; });
+  y += .15;
+  head('Shop notes', 14);
+  notes.forEach(n => { const col = n[0] === 'bad' ? [179,38,30] : n[0] === 'warn' ? [154,91,0] : n[0] === 'ok' ? [47,107,47] : soft;
+    need(.3); doc.setFillColor(...col); doc.rect(M, y + .06, .05, .14, 'F'); para(n[1], {x: M + .15, width: W - .15, size: 10}); y += .06; });
+  // page 2: steps, sizing cuts, wood
+  page();
+  head('Turning it, step by step', 16);
+  steps.forEach(st => { need(.5); para(st.t, {bold:1, size:11.5, color:acc}); para(st.x(w, f), {size:10.5}); y += .1; });
+  if (!isB) {
+    y += .1; head('Sizing cuts', 14);
+    para('Set your calipers to each size and part down to it at the mark. Measured from the left (headstock) end.', {size:10, color:soft}); y += .05;
+    S.s.pts.forEach(q => { need(.22); doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...soft); doc.text(pt('at ' + inch(q[0])), M, y + .15);
+      doc.setFillColor(...acc); doc.rect(M + 1.2, y + .05, 3.6 * (q[1] / g.Rmax), .11, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(...ink); doc.text(pt(inch(q[1]*2) + (q[2] ? '  sharp corner' : '')), M + 5, y + .15); y += .22; });
+  }
+  y += .15; head(w.name, 14);
+  para(`${w.look} About ${w.lb} lb per cubic foot dry.`, {size:10, color:soft}); w.tip.forEach(t => para(t, {size:10}));
+  para(`Finish: ${f.name}. ${f.note}`, {size:10});
+  // page 3: full-size template
+  const loops = isB ? [finished(g, true).map(p => [p[0], p[1]])] : g.parts.map(p => p.loop);
+  const spanW = isB ? g.maxR * 2 : g.L, spanH = isB ? g.rimY : g.Rmax * 2;
+  const landscape = !isB, PW = landscape ? 11 : 8.5, PH = landscape ? 8.5 : 11;
+  const boxW = PW - 2*M, boxH = PH - 2*M - 1.3;
+  const sc = Math.min(1, boxW / spanW, boxH / spanH);
+  page(landscape ? 'landscape' : 'portrait');
+  head(sc === 1 ? 'Full-size template' : 'Template (scaled to fit)', 16);
+  para(sc === 1 ? 'Print at 100% (actual size, no "fit to page"), then check the 1 inch bar. Cut it out and use it as a shape gauge, or tape it to a stick for a story stick.'
+    : `This piece is bigger than the paper, so it is drawn at ${Math.round(sc*100)}% of full size.`, {size:10, color:soft, width: boxW});
+  const top = y + .25, cx = M + boxW / 2;
+  const map = isB ? (r, yy, sgn) => [cx + sgn * r * sc, top + (spanH - yy) * sc] : (r, x, sgn) => [M + (boxW - spanW*sc)/2 + x * sc, top + spanH*sc/2 - sgn * r * sc];
+  doc.setDrawColor(...ink); doc.setLineWidth(.012);
+  loops.forEach(L => [1, -1].forEach(sgn => { const P = L.map(p => map(p[0], p[1], sgn));
+    for (let i = 1; i < P.length; i++) doc.line(P[i-1][0], P[i-1][1], P[i][0], P[i][1]); }));
+  doc.setDrawColor(...soft); doc.setLineDashPattern([.08, .05], 0); doc.setLineWidth(.008);
+  if (isB) { const a = map(0, -.2, 1), b = map(0, spanH + .2, 1); doc.line(a[0], a[1], b[0], b[1]); }
+  else { const a = map(0, -.2, 1), b = map(0, spanW + .2, 1); doc.line(a[0], a[1], b[0], b[1]);
+    doc.setLineDashPattern([], 0); doc.setFontSize(7.5); doc.setTextColor(...soft);
+    S.s.pts.forEach(q => { const p1 = map(q[1], q[0], 1), p2 = map(q[1], q[0], -1); doc.line(p1[0], p1[1] - .08, p1[0], p1[1] - .2); doc.text(pt(inch(q[1]*2)), p1[0], p1[1] - .25, {align:'center'}); }); }
+  doc.setLineDashPattern([], 0);
+  const by = PH - M - .2; doc.setFillColor(...ink); doc.rect(M, by, 1, .08, 'F');
+  doc.setFontSize(9); doc.setTextColor(...soft); doc.text('1 inch', M + 1.1, by + .08);
+  doc.text(pt(`${name}: ${isB ? inch(spanW) + ' across, ' + inch(spanH) + ' tall' : inch(spanW) + ' long, ' + inch(spanH) + ' at the widest'}`), PW - M, by + .08, {align:'right'});
+  return doc;
+}
+async function saveFile(filename, data, mime){
+  const dl = window.claude?.use ? await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 20000))]) : null;
+  if (dl) { await dl.save({filename, data}); return 'saved'; }
+  const blob = data instanceof Blob ? data : new Blob([data], {type: mime});
+  const file = typeof File === 'function' ? new File([blob], filename, {type: mime}) : null;
+  if (file && navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file], title: filename}); return 'saved'; }
+    catch (e) { if (e && e.name === 'AbortError') throw {code:'declined'}; }
+  }
+  if (!window.__standalone) throw {code:'unavailable'};
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  return 'saved';
+}
+const saveErr = (e, what) => { const c = e && e.code;
+  return c === 'declined' ? 'No problem, nothing was saved.' : c === 'rate_limited' ? 'One save is already waiting for you. Try again in a moment.'
+    : c === 'unavailable' ? 'Saving files isn\u2019t available in this view. Open the page on claude.ai while signed in.'
+    : c === 'host_unavailable' ? 'This app can\u2019t save files. Open the page in a browser instead.' : `Couldn\u2019t save the ${what} just now. Try again in a moment.`; };
+let pdfBusy = false;
+$('pdfBtn').onclick = async () => {
+  if (pdfBusy) return; pdfBusy = true;
+  const msg = $('pdfMsg'), btn = $('pdfBtn'), say = t => { msg.hidden = !t; msg.textContent = t; };
+  btn.disabled = true; say('Making your PDF\u2026');
+  try {
+    const J = await loadJsPDF();
+    const doc = buildPdf(J, R3 && R3.snap ? R3.snap() : null);
+    const file = designName().replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'turning-design';
+    await saveFile(file + '.pdf', doc.output('blob'), 'application/pdf');
+    say('PDF ready.'); setTimeout(() => say(''), 4000);
+  } catch (e) { say(saveErr(e, 'PDF')); } finally { btn.disabled = false; pdfBusy = false; }
+};
+
+/* ---------- remember ---------- */
+const KEY = 'turning-studio-v1';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const validB = o => o && Array.isArray(o.pts) && o.pts.length === 5 && Array.isArray(o.ten);
+const validS = o => o && Array.isArray(o.pts) && o.pts.length >= 2 && o.hol && typeof o.hol.type === 'string';
+function adopt(o){
+  if (!o || !validB(o.b) || !validS(o.s)) return null;
+  const n = Object.assign(JSON.parse(JSON.stringify(DEF)), o);
+  n.b = Object.assign(JSON.parse(JSON.stringify(DEFB)), o.b);
+  return n;
+}
+function start(data){
+  let saved = adopt(data);
+  if (!saved) { try { saved = adopt(JSON.parse(localStorage.getItem(KEY))); } catch (e) {} }
+  if (!saved) { try { const old = JSON.parse(localStorage.getItem('bowl-studio-v1')); if (validB(old)) { S.b = Object.assign(S.b, {pts:old.pts, ten:old.ten, tRim:old.tRim, tBase:old.tBase, bot:old.bot, grain:old.grain, preset:old.preset || ''}); S.wood = old.wood || S.wood; S.finish = old.finish || S.finish; } } catch (e) {} }
+  if (saved) S = saved;
+  if (location.hash === '#spindle') S.mode = 'spindle'; else if (location.hash === '#bowl') S.mode = 'bowl';
+  render();
+}
+addEventListener('hashchange', () => { if (location.hash === '#spindle') setMode('spindle'); else if (location.hash === '#bowl') setMode('bowl'); });
+let lastW = 0;
+new ResizeObserver(() => { const w = svg.parentElement.clientWidth; if (w !== lastW) { lastW = w; if (S.mode !== 'bowl') render(); } }).observe(svg.parentElement);
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
